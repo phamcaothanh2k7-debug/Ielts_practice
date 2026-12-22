@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com/firebasejs/ https://apis.google.com; frame-src https://*.firebaseapp.com; connect-src 'self' https://api.dictionaryapi.dev https://api.languagetool.org https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; media-src 'self' blob: https:; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.dictionaryapi.dev https://api.languagetool.org; media-src 'self' blob: https:; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="description" content="Luyện IELTS Speaking miễn phí: đồng hồ thi thật, thu âm, chép lời, kiểm tra phát âm và ngữ pháp.">
   <title>Luyện IELTS Speaking</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2323448a'/%3E%3Cpath d='M8 13v6M12 9v14M16 12v8M20 7v18M24 13v6' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
   <header class="top">
@@ -27,7 +27,6 @@
         <button type="button" class="btn quiet" data-view="history">Lịch sử <span id="historyCount" class="count"></span></button>
         <button type="button" class="btn quiet" id="settingsBtn">Cài đặt</button>
       </nav>
-      <button type="button" class="btn sm" id="accountBtn" hidden>Đăng nhập</button>
     </div>
   </header>
 
@@ -350,8 +349,7 @@
       <div class="actions"><button type="button" class="btn sm" data-backup="export">Sao lưu (.json)</button><button type="button" class="btn sm" data-backup="import">Khôi phục từ bản sao lưu</button><button type="button" class="btn sm" id="installBtn" hidden>Cài như ứng dụng</button></div>
       <h3>Quyền riêng tư</h3>
       <ul class="plain small muted">
-        <li>Lịch sử, cài đặt và file ghi âm lưu trong trình duyệt này.</li>
-        <li id="privacyAccount" hidden>Chỉ khi bạn đăng nhập, lịch sử, sổ từ, câu hỏi tự thêm, điểm và cài đặt mới được lưu thêm vào tài khoản trên Google Firebase. File ghi âm thì không.</li>
+        <li>Lịch sử, cài đặt và file ghi âm chỉ lưu trong trình duyệt này.</li>
         <li>Khi chép lời, trình duyệt có thể gửi giọng nói tới máy chủ của hãng (Chrome: Google, Edge: Microsoft).</li>
         <li>Script được gửi tới LanguageTool để kiểm tra ngữ pháp; từ bạn tra được gửi tới dictionaryapi.dev.</li>
       </ul>
@@ -368,47 +366,11 @@
     <div id="compareBody" class="stack"></div>
   </dialog>
 
-  <dialog id="accountDialog" aria-labelledby="accountTitle">
-    <div class="dialog-head"><h2 id="accountTitle">Tài khoản</h2><button type="button" class="btn quiet" data-close>Đóng</button></div>
-    <div id="accountOut" class="stack">
-      <p>Đăng nhập để dùng chung lịch sử, sổ từ và điểm trên nhiều thiết bị. Không đăng nhập vẫn dùng được mọi tính năng.</p>
-      <button type="button" class="btn primary" id="signInBtn">Đăng nhập bằng Google</button>
-      <div class="muted small">
-        <p>Khi đăng nhập, những thứ sau được lưu trên Google Firebase:</p>
-        <ul class="plain">
-          <li>Tên, email và ảnh đại diện của tài khoản Google.</li>
-          <li>Script, nhận xét, điểm, sổ từ, câu hỏi tự thêm và cài đặt.</li>
-        </ul>
-        <p>File ghi âm chỉ nằm trên từng máy. Ứng dụng không cho người dùng khác xem dữ liệu của bạn; người quản lý trang có quyền kỹ thuật để truy cập. Bạn có thể xóa tài khoản bất cứ lúc nào.</p>
-      </div>
-    </div>
-    <div id="accountMerge" class="stack" hidden>
-      <p>Đã đăng nhập: <b id="mergeWho"></b></p>
-      <p id="mergeText"></p>
-      <div class="actions"><button type="button" class="btn primary" id="mergeYes">Đưa vào tài khoản</button><button type="button" class="btn" id="mergeNo">Không, đăng xuất</button></div>
-    </div>
-    <div id="accountIn" class="stack" hidden>
-      <div><p><b id="accountName"></b></p><p class="muted small" id="accountEmail"></p></div>
-      <p id="syncStatus" role="status"></p>
-      <div class="actions"><button type="button" class="btn sm" id="syncBtn">Đồng bộ ngay</button><button type="button" class="btn sm" id="signOutBtn">Đăng xuất</button></div>
-      <label class="switch"><input type="checkbox" id="wipeLocal">Xóa dữ liệu trên máy này khi đăng xuất (dùng cho máy chung)</label>
-      <p class="muted small">Bài bị tự xóa theo thời hạn trên máy này vẫn còn trong tài khoản. Bài bạn tự bấm Xóa sẽ mất trên mọi máy.</p>
-      <details id="deleteAccount">
-        <summary>Xóa tài khoản</summary>
-        <p class="small">Toàn bộ dữ liệu trong tài khoản sẽ bị xóa vĩnh viễn. Dữ liệu trên máy này vẫn còn. Google sẽ hỏi bạn đăng nhập lại để xác nhận.</p>
-        <button type="button" class="btn sm danger" id="deleteAccountBtn">Xóa vĩnh viễn</button>
-      </details>
-    </div>
-    <p id="accountError" class="small error-text" role="alert"></p>
-  </dialog>
-
   <input type="file" id="importFile" accept=".json,application/json" hidden>
   <div id="toasts" role="status" aria-live="polite"></div>
   <noscript>Trang này cần bật JavaScript để hoạt động.</noscript>
   <!-- Khi sửa file .js hoặc .css, tăng số v để trình duyệt không dùng lẫn bản cũ -->
-  <script src="firebase-config.js?v=3"></script>
-  <script src="features.js?v=3"></script>
-  <script src="sync.js?v=3"></script>
-  <script src="app.js?v=3"></script>
+  <script src="features.js?v=4"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>

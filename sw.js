@@ -2,8 +2,8 @@
 
 /* Cho phép mở ứng dụng khi mất mạng.
    Luôn ưu tiên bản mới trên mạng, nên sửa file trong data/ vẫn có hiệu lực ngay. */
-const CACHE = 'ielts-speaking-v1';
-const FILES = ['./', 'index.html', 'styles.css', 'app.js', 'features.js', 'sync.js', 'firebase-config.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
+const CACHE = 'ielts-speaking-v2';
+const FILES = ['./', 'index.html', 'styles.css', 'app.js', 'features.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
   'data/questions.json', 'data/pronunciation_tips.json', 'data/rubric.md'];
 
 self.addEventListener('install', (e) => {
