@@ -37,7 +37,7 @@ self.addEventListener('fetch', (e) => {
       if (res.ok || res.type === 'opaque') e.waitUntil(cache.put(req, res.clone()).catch(() => {}));
       return res;
     } catch (err) {
-      const hit = await cache.match(req, { ignoreSearch: own }) || (req.mode === 'navigate' && await cache.match('index.html'));
+      const hit = await cache.match(req) || await cache.match(req, { ignoreSearch: own }) || (req.mode === 'navigate' && await cache.match('index.html'));
       if (hit) return hit;
       throw err;
     }

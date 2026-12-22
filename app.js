@@ -1973,7 +1973,7 @@ function blockedByRecording() {
 async function init() {
   bind();
   bindFeatures();
-  bindSync();
+  try { bindSync(); } catch (err) { console.warn('Tài khoản:', err); } // lỗi ở phần đăng nhập không được làm hỏng phần luyện tập
   syncSettings();
   window.addEventListener('pagehide', flushPersist);
   document.addEventListener('visibilitychange', () => { if (document.hidden) flushPersist(); });
