@@ -32,7 +32,8 @@ self.addEventListener('fetch', (e) => {
       if (hit) return hit;
     }
     try {
-      const res = await fetch(req);
+      // Hỏi lại máy chủ cho file của mình, để HTML mới không đi cùng JS cũ trong bộ nhớ đệm.
+      const res = await (own ? fetch(req.url, { cache: 'no-cache' }) : fetch(req));
       if (res.ok || res.type === 'opaque') e.waitUntil(cache.put(req, res.clone()).catch(() => {}));
       return res;
     } catch (err) {

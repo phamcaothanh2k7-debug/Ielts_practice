@@ -10,16 +10,16 @@ Nên dùng Chrome hoặc Edge để có bản chép lời tự động.
 
 **Luyện từng câu**
 
-1. **Chọn câu hỏi:** 125 câu cho Part 1, 2 (có cue card), 3. Tìm theo từ khóa, lọc theo chủ đề, tự thêm câu hỏi; chọn ngẫu nhiên ưu tiên câu chưa luyện.
+1. **Chọn câu hỏi:** 186 câu cho Part 1, 2 (44 cue card), 3. Tìm theo từ khóa, lọc theo chủ đề, tự thêm câu hỏi; chọn ngẫu nhiên ưu tiên câu chưa luyện.
 2. **Thu âm:** đồng hồ theo từng Part, chép lời trực tiếp, ô ghi chú cho Part 2, nghe đọc câu hỏi và ẩn chữ để luyện nghe.
 3. **Sửa script:** so với bản máy nghe được, xem số từ, tốc độ nói (WPM) và từ đệm. Bản nháp tự lưu.
-4. **Phân tích:** từ máy nghe sai, IPA và giọng mẫu, mẹo phát âm cho người Việt, kiểm tra ngữ pháp, shadowing, prompt để nhờ Claude chấm.
+4. **Phân tích:** từ máy nghe sai, chỗ ngập ngừng đo từ file ghi âm, IPA và giọng mẫu, mẹo phát âm cho người Việt, kiểm tra ngữ pháp, shadowing, prompt để nhờ Claude chấm.
 
 **Các phần khác**
 
-- **Thi thử:** chạy liền Part 1, 2, 3, với Part 3 cùng chủ đề Part 2; có prompt chấm cả bài.
+- **Thi thử:** chạy liền Part 1, 2, 3, với Part 3 cùng chủ đề Part 2, ưu tiên câu chưa luyện. Bị gián đoạn thì thi tiếp được. Thi xong, nghe lại và sửa script mọi câu trên một trang, rồi copy prompt chấm cả bài.
 - **Sổ từ:** tự gom từ bị nghe sai và nhắc ôn sau 3, 7, 14, 30, 60 ngày.
-- **Tiến bộ:** chuỗi ngày học, biểu đồ tốc độ nói, từ đệm và band.
+- **Tiến bộ:** chuỗi ngày học, biểu đồ tốc độ nói, từ đệm, khoảng lặng, band Overall và band 4 tiêu chí.
 - **Lịch sử:** nghe lại, so sánh lần đầu với lần mới nhất, ghim ⭐, xuất `.md`, sao lưu và khôi phục bằng `.json`. Mặc định không tự xóa bài cũ.
 - **Cài như ứng dụng:** mở được khi mất mạng. Kiểm tra ngữ pháp, chép lời và tra từ mới vẫn cần mạng.
 

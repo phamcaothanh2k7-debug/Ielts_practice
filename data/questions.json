@@ -95,89 +95,150 @@
   "part2": [
     { "topic": "People", "title": "Describe a person who has had a positive influence on you.", "points": ["who this person is", "how you know them", "what they are like"], "explain": "and explain how they have influenced you." },
     { "topic": "People", "title": "Describe a friend you enjoy spending time with.", "points": ["how you met this friend", "how often you see each other", "what you do together"], "explain": "and explain why you enjoy spending time with them." },
+    { "topic": "People", "title": "Describe an older person you admire.", "points": ["who this person is", "how you know them", "what they have done"], "explain": "and explain why you admire them." },
+    { "topic": "People", "title": "Describe a person who is good at making others laugh.", "points": ["who this person is", "how you met them", "what they do that is funny"], "explain": "and explain why people enjoy being around them." },
     { "topic": "Hometown & Cities", "title": "Describe a place in your town or city that you often go to.", "points": ["where it is", "what it looks like", "how often you go there"], "explain": "and explain why you like going there." },
+    { "topic": "Hometown & Cities", "title": "Describe a building in your area that you find interesting.", "points": ["where it is", "what it looks like", "what it is used for"], "explain": "and explain why you find it interesting." },
+    { "topic": "Hometown & Cities", "title": "Describe a change that has improved the place where you live.", "points": ["what the change was", "when it happened", "who was responsible for it"], "explain": "and explain how it has made life better." },
+    { "topic": "Hometown & Cities", "title": "Describe a quiet place where you like to spend time.", "points": ["where it is", "how you found it", "what you do there"], "explain": "and explain why you like this quiet place." },
     { "topic": "Travel", "title": "Describe a memorable trip you have taken.", "points": ["where you went", "who you went with", "what you did there"], "explain": "and explain why the trip was memorable." },
     { "topic": "Travel", "title": "Describe a foreign country you would like to visit.", "points": ["which country it is", "what you know about it", "what you would do there"], "explain": "and explain why you would like to go there." },
+    { "topic": "Travel", "title": "Describe a journey that did not go as planned.", "points": ["where you were going", "who you were with", "what went wrong"], "explain": "and explain how you dealt with the situation." },
+    { "topic": "Travel", "title": "Describe a place near water that you enjoyed visiting.", "points": ["where it is", "when you went there", "what you did there"], "explain": "and explain why you enjoyed it." },
     { "topic": "Technology", "title": "Describe a piece of technology that you find useful.", "points": ["what it is", "when you got it", "how you use it"], "explain": "and explain why it is useful to you." },
     { "topic": "Technology", "title": "Describe a time when you had a problem with a computer or phone.", "points": ["what the problem was", "when it happened", "how you tried to solve it"], "explain": "and explain how you felt about it." },
+    { "topic": "Technology", "title": "Describe an app or website you use regularly.", "points": ["what it is", "how you found out about it", "what you use it for"], "explain": "and explain why you keep using it." },
+    { "topic": "Technology", "title": "Describe an invention that has changed people's lives.", "points": ["what it is", "what it does", "who uses it"], "explain": "and explain how it has changed people's lives." },
     { "topic": "Education", "title": "Describe a skill you would like to learn.", "points": ["what the skill is", "how you would learn it", "how long it might take"], "explain": "and explain why you want to learn it." },
     { "topic": "Education", "title": "Describe a teacher you remember well.", "points": ["what subject they taught", "when they taught you", "what their lessons were like"], "explain": "and explain why you still remember them." },
+    { "topic": "Education", "title": "Describe a subject you enjoyed at school.", "points": ["what the subject was", "who taught it", "what you did in the lessons"], "explain": "and explain why you enjoyed it." },
+    { "topic": "Education", "title": "Describe something difficult you learned to do well.", "points": ["what it was", "how you learned it", "who helped you"], "explain": "and explain how you felt when you succeeded." },
     { "topic": "Health", "title": "Describe something you do to stay healthy.", "points": ["what it is", "how often you do it", "when you started doing it"], "explain": "and explain how it helps you stay healthy." },
+    { "topic": "Health", "title": "Describe a sport or activity you would like to try.", "points": ["what it is", "where you could do it", "who you would do it with"], "explain": "and explain why you would like to try it." },
+    { "topic": "Health", "title": "Describe a healthy meal you enjoy eating.", "points": ["what it is", "how it is made", "when you usually eat it"], "explain": "and explain why it is good for you." },
+    { "topic": "Health", "title": "Describe a time when you felt very relaxed.", "points": ["where you were", "when it was", "what you were doing"], "explain": "and explain why you felt so relaxed." },
     { "topic": "Work", "title": "Describe a job you would like to have in the future.", "points": ["what the job is", "what skills it requires", "how you could get this job"], "explain": "and explain why you would like to do it." },
+    { "topic": "Work", "title": "Describe a person you know who works very hard.", "points": ["who this person is", "what they do", "how you know them"], "explain": "and explain why you think they work so hard." },
+    { "topic": "Work", "title": "Describe a time when you worked well in a team.", "points": ["what the task was", "who was in the team", "what your role was"], "explain": "and explain why the team worked well together." },
+    { "topic": "Work", "title": "Describe a small business you would like to start.", "points": ["what it would be", "where it would be", "who your customers would be"], "explain": "and explain why you would like to start it." },
     { "topic": "Experiences & Goals", "title": "Describe a time when you helped someone.", "points": ["who you helped", "what the situation was", "how you helped them"], "explain": "and explain how you felt afterwards." },
     { "topic": "Experiences & Goals", "title": "Describe a goal you achieved that you are proud of.", "points": ["what the goal was", "how long it took", "what difficulties you faced"], "explain": "and explain why you are proud of it." },
+    { "topic": "Experiences & Goals", "title": "Describe an important decision you made.", "points": ["what the decision was", "when you made it", "who helped you decide"], "explain": "and explain how you feel about it now." },
+    { "topic": "Experiences & Goals", "title": "Describe a time when you tried something new.", "points": ["what you tried", "where you did it", "who you were with"], "explain": "and explain how you felt about the experience." },
     { "topic": "Media", "title": "Describe a film or TV series you enjoyed.", "points": ["what it was about", "when you watched it", "who you watched it with"], "explain": "and explain why you enjoyed it." },
+    { "topic": "Media", "title": "Describe a book you have read that you would recommend.", "points": ["what it is about", "when you read it", "who would like it"], "explain": "and explain why you would recommend it." },
+    { "topic": "Media", "title": "Describe a piece of news that interested you.", "points": ["what the news was about", "where you saw or heard it", "when it happened"], "explain": "and explain why it interested you." },
+    { "topic": "Media", "title": "Describe a song that means a lot to you.", "points": ["what the song is", "when you first heard it", "what it is about"], "explain": "and explain why it is important to you." },
     { "topic": "Environment", "title": "Describe something you do to help protect the environment.", "points": ["what you do", "how often you do it", "how you learned about it"], "explain": "and explain why you think it is important." },
-    { "topic": "Shopping & Gifts", "title": "Describe a gift you received that was special to you.", "points": ["what it was", "who gave it to you", "when you received it"], "explain": "and explain why it was special." }
+    { "topic": "Environment", "title": "Describe a natural place you would like to protect.", "points": ["where it is", "what it looks like", "what problems it faces"], "explain": "and explain why it should be protected." },
+    { "topic": "Environment", "title": "Describe a time when the weather changed your plans.", "points": ["what your plans were", "what the weather was like", "what you did instead"], "explain": "and explain how you felt about it." },
+    { "topic": "Environment", "title": "Describe a wild animal that you find interesting.", "points": ["what it looks like", "where it lives", "how you learned about it"], "explain": "and explain why you find it interesting." },
+    { "topic": "Shopping & Gifts", "title": "Describe a gift you received that was special to you.", "points": ["what it was", "who gave it to you", "when you received it"], "explain": "and explain why it was special." },
+    { "topic": "Shopping & Gifts", "title": "Describe something you bought that you were happy with.", "points": ["what it was", "where you bought it", "how much it cost"], "explain": "and explain why you were happy with it." },
+    { "topic": "Shopping & Gifts", "title": "Describe a shop or market you like to visit.", "points": ["where it is", "what it sells", "how often you go there"], "explain": "and explain why you like it." },
+    { "topic": "Shopping & Gifts", "title": "Describe something you own that you have had for a long time.", "points": ["what it is", "how you got it", "how often you use it"], "explain": "and explain why you have kept it." }
   ],
   "part3": [
     { "topic": "People", "questions": [
       "What kinds of people do young people in your country look up to?",
       "Do you think celebrities have a responsibility to set a good example?",
       "Are parents or friends a stronger influence on teenagers?",
-      "How has social media changed the way people become influential?"
+      "How has social media changed the way people become influential?",
+      "What qualities make someone a good role model?",
+      "Do people respect older generations as much as they used to?",
+      "How do friendships change as people get older?"
     ] },
     { "topic": "Hometown & Cities", "questions": [
       "Why do many people move from the countryside to big cities?",
       "What problems can rapid urban growth cause?",
       "How can cities be made more pleasant to live in?",
-      "Do you think people feel less connected to their hometown than in the past?"
+      "Do you think people feel less connected to their hometown than in the past?",
+      "Should old buildings be preserved or replaced with modern ones?",
+      "What public facilities does every city need?",
+      "How can governments encourage people to live in rural areas?"
     ] },
     { "topic": "Travel", "questions": [
       "How does tourism affect local communities?",
       "Why do some people prefer to travel within their own country?",
       "Do you think travel makes people more open-minded?",
-      "How might the way people travel change in the future?"
+      "How might the way people travel change in the future?",
+      "What are the disadvantages of mass tourism?",
+      "Is it important to learn about local customs before travelling?",
+      "Do people learn more from travelling or from reading?"
     ] },
     { "topic": "Technology", "questions": [
       "In what ways has technology changed the way people communicate?",
       "Do you think people rely too much on technology nowadays?",
       "What are the advantages and disadvantages of children using digital devices?",
       "Should governments do more to control the use of artificial intelligence?",
-      "How can older people be helped to use new technology?"
+      "How can older people be helped to use new technology?",
+      "How has technology affected the way people make friends?",
+      "Will robots ever replace human workers completely?",
+      "Who should be responsible for keeping children safe online?"
     ] },
     { "topic": "Education", "questions": [
       "What makes someone a good teacher?",
       "Is it better for students to learn practical skills or academic subjects?",
       "Could online learning ever replace traditional classrooms?",
       "Should university education be free for everyone?",
-      "How important are exams in measuring a student's ability?"
+      "How important are exams in measuring a student's ability?",
+      "Why do some students lose interest in studying?",
+      "What skills should schools teach to prepare young people for the future?",
+      "Should children start learning a foreign language at an early age?"
     ] },
     { "topic": "Health", "questions": [
       "Why do some people find it hard to live a healthy lifestyle?",
       "Whose responsibility is public health, the individual's or the government's?",
       "Should unhealthy food be taxed more heavily?",
-      "How does modern work affect people's mental health?"
+      "How does modern work affect people's mental health?",
+      "How can schools encourage children to be more active?",
+      "Are people today healthier than their grandparents were?",
+      "Why has stress become such a common problem?"
     ] },
     { "topic": "Work", "questions": [
       "What do people consider when choosing a career?",
       "Is a high salary more important than job satisfaction?",
       "How will automation change the job market?",
-      "What are the benefits and drawbacks of working from home?"
+      "What are the benefits and drawbacks of working from home?",
+      "Why do some people change jobs frequently?",
+      "What makes a workplace pleasant to work in?",
+      "Should people be allowed to retire whenever they want?"
     ] },
     { "topic": "Experiences & Goals", "questions": [
       "How do people in your country define success?",
       "Is failure a necessary part of success?",
       "Should children be encouraged to set goals from an early age?",
-      "Do you think competition is good for people?"
+      "Do you think competition is good for people?",
+      "Do young people find it harder to make decisions than older people?",
+      "Why are some people afraid of trying new things?",
+      "Does helping others make people happier?"
     ] },
     { "topic": "Media", "questions": [
       "Why do people enjoy watching films about real events?",
       "Do you think streaming services will replace cinemas?",
       "How can films influence the way people think?",
-      "Should there be limits on what is shown on television?"
+      "Should there be limits on what is shown on television?",
+      "How can people tell whether news is reliable?",
+      "Do people read less than they did in the past?",
+      "What role does music play in people's lives?"
     ] },
     { "topic": "Environment", "questions": [
       "What are the most serious environmental problems in your country?",
       "Can individuals really make a difference to the environment?",
       "Should companies be punished for causing pollution?",
-      "How can schools teach children to care about nature?"
+      "How can schools teach children to care about nature?",
+      "Is it possible to have economic growth without harming the environment?",
+      "Why do some animals need special protection?",
+      "How might climate change affect the way we live?"
     ] },
     { "topic": "Shopping & Gifts", "questions": [
       "Why do people often buy things they do not need?",
       "How does advertising influence what people buy?",
       "Is it a problem that so many products are thrown away quickly?",
-      "Do you think gifts have become too commercial?"
+      "Do you think gifts have become too commercial?",
+      "How has online shopping affected small local shops?",
+      "Do expensive gifts mean more than cheap ones?",
+      "Should young people be taught how to manage money?"
     ] }
   ]
 }

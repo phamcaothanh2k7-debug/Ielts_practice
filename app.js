@@ -46,6 +46,17 @@ const FALLBACK = {
 const $ = (id) => document.getElementById(id);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const has = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
+/* Mở, đóng hộp thoại; có phương án dự phòng cho Safari cũ chưa hỗ trợ <dialog>. */
+function openDialog(d) {
+  if (d.hasAttribute('open')) return;
+  if (d.showModal) d.showModal();
+  else { d.classList.add('fallback'); d.setAttribute('open', ''); }
+}
+function closeDialog(d) {
+  if (d.close) d.close();
+  else { d.removeAttribute('open'); d.dispatchEvent(new Event('close')); }
+}
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const mmss = (sec) => {
   const s = Math.max(0, Math.round(sec));
@@ -103,7 +114,7 @@ const fileStamp = (iso) => {
 /* ==========================================================================
    Lưu trữ
    ========================================================================== */
-const KEYS = { settings: 'ielts.settings', custom: 'ielts.customQuestions', history: 'ielts.history', draft: 'ielts.draft', words: 'ielts.words', exams: 'ielts.exams' };
+const KEYS = { settings: 'ielts.settings', custom: 'ielts.customQuestions', history: 'ielts.history', draft: 'ielts.draft', words: 'ielts.words', exams: 'ielts.exams', mock: 'ielts.mock' };
 
 function load(key, fallback) {
   try {
@@ -188,7 +199,7 @@ function newSession(question) {
   return {
     id: uid(), at: null, question, segments: [], raw: '', edited: '', corrected: '',
     duration: 0, limit: 0, blob: null, url: '', phase: 'idle',
-    issues: null, grammarFor: null, feedback: '', band: null, notes: '', pinned: false, mockId: '', revealed: false,
+    issues: null, grammarFor: null, feedback: '', band: null, criteria: null, pauses: null, notes: '', pinned: false, mockId: '', revealed: false,
     saved: false, deleted: false, unsafe: false, audioSafe: false, audioStored: false
   };
 }
@@ -213,7 +224,7 @@ function persist() {
   }
   $('draftState').textContent = S.unsafe ? 'Chưa lưu được vào trình duyệt' : S.saved ? 'Thay đổi đã lưu vào lịch sử' : hasContent() ? 'Đã tự lưu bản nháp' : '';
 }
-const flushPersist = () => { if (persistTimer) persist(); };
+const flushPersist = () => { if (persistTimer) persist(); flushExamEdits(); };
 const clearDraft = () => { try { localStorage.removeItem(KEYS.draft); } catch { /* bộ nhớ bị chặn */ } };
 
 const asSegments = (list, raw) => {
@@ -226,6 +237,11 @@ async function attachAudio(session) {
   Object.assign(S, { blob, url: URL.createObjectURL(blob), audioSafe: true, audioStored: true });
   setPlayer(S.url);
   $('playerCard').hidden = false;
+  if ($('practiceView').hidden) return;
+  if (step === 1) renderPick(); // bài chỉ có ghi âm: lúc này mới biết để hiện thẻ "Bài đang làm dở"
+  if (step === 2 && !isBusy()) renderRecorder();
+  if (step === 4) ensurePauses(S);
+  renderSteps();
 }
 function restoreDraft() {
   const d = load(KEYS.draft, null);
@@ -250,16 +266,22 @@ function leaveSession() {
   return true;
 }
 
+/* Dựng lại phiên luyện từ một bản ghi lịch sử. */
+function sessionFromRecord(h) {
+  return Object.assign(newSession({ id: `h-${h.id}`, part: h.part, topic: h.topic, text: h.question, points: h.points || [], explain: h.explain || '' }), {
+    id: h.id, at: h.at, raw: h.raw || '', edited: h.edited || '', corrected: h.corrected || h.edited || '', grammarFor: h.edited || '',
+    segments: asSegments(h.segments, h.raw), duration: Number(h.duration) || 0, limit: Number(h.limit) || 0, phase: h.duration ? 'done' : 'idle',
+    feedback: h.feedback || '', band: h.band || null, criteria: h.criteria || null, pauses: h.pauses || null, notes: h.notes || '',
+    pinned: Boolean(h.pinned), mockId: h.mockId || '', saved: true, audioStored: Boolean(h.hasAudio)
+  });
+}
+
 /* Mở lại một bài trong lịch sử để sửa hoặc phân tích tiếp. */
 function openRecord(h, toStep) {
   if (blockedByRecording() || (S.id !== h.id && !leaveSession())) return;
   if (S.id !== h.id) {
-    resetSession({ id: `h-${h.id}`, part: h.part, topic: h.topic, text: h.question, points: h.points || [], explain: h.explain || '' });
-    Object.assign(S, {
-      id: h.id, at: h.at, raw: h.raw || '', edited: h.edited || '', corrected: h.corrected || h.edited || '', grammarFor: h.edited || '',
-      segments: asSegments(h.segments, h.raw), duration: Number(h.duration) || 0, limit: Number(h.limit) || 0, phase: h.duration ? 'done' : 'idle',
-      feedback: h.feedback || '', band: h.band || null, notes: h.notes || '', pinned: Boolean(h.pinned), mockId: h.mockId || '', saved: true, audioStored: Boolean(h.hasAudio)
-    });
+    resetSession(null);
+    S = sessionFromRecord(h);
     attachAudio(S);
   }
   go(canOpen(toStep) ? toStep : 3);
@@ -349,6 +371,7 @@ function showView(name) {
   for (const v of Object.keys(VIEWS)) $(`${v}View`).hidden = v !== name;
   $$('.top-nav [data-view]').forEach((b) => (b.dataset.view === name ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
   if (name !== 'history') releaseHistoryAudio();
+  if (name !== 'exam') { flushExamEdits(); releaseExamAudio(); $$('#examAnswers audio').forEach((a) => a.remove()); }
   if (name === 'practice') return;
   flushPersist();
   VIEWS[name]();
@@ -378,7 +401,7 @@ function go(n, focus = true) {
   if (n === 1) renderPick();
   if (n === 2) { placePlayer('step2'); renderRecorder(); }
   if (n === 3) { placePlayer('step3'); renderEditor(); }
-  if (n === 4) openAnalysis();
+  if (n === 4) { placePlayer('step4'); openAnalysis(); }
   renderSteps();
   if (focus) {
     window.scrollTo(0, 0);
@@ -388,7 +411,7 @@ function go(n, focus = true) {
 
 function placePlayer(where) {
   const card = $('playerCard');
-  const anchor = where === 'step2' ? $('recNotice') : $('step3').querySelector('[data-question]');
+  const anchor = where === 'step2' ? $('recNotice') : where === 'step4' ? $('fluencyCard') : $('step3').querySelector('[data-question]');
   anchor.after(card);
   card.hidden = !S.url;
 }
@@ -445,6 +468,7 @@ function renderPick() {
   const resume = hasContent() && !S.saved;
   $('resumeCard').hidden = !resume;
   if (resume) $('resumeText').textContent = S.question.text;
+  renderMockResume();
   renderPicked();
 }
 
@@ -844,6 +868,7 @@ async function stopRecording() {
   renderRecorder();
   persist();
   storeAudio(session);
+  ensurePauses(session);
 }
 
 /* Lưu bản ghi vào IndexedDB để nghe lại và so sánh về sau. */
@@ -904,23 +929,30 @@ function retry() {
    ========================================================================== */
 const WORD_RE = /\$?\d{1,3}(?:,\d{3})+(?:\.\d+)?(?:th)?%?(?![A-Za-z0-9])|\$?\d+(?:\.\d+)?(?:st|nd|rd|th|s)?%?(?![A-Za-z0-9])|[A-Za-z0-9\u00C0-\u024F]+(?:['’][A-Za-z]+)*/g;
 const words = (text) => text.match(WORD_RE) || [];
-/* Chỉ đếm khi từ đứng ở vị trí của từ đệm, để "I like it" hay "what kind of music" không bị tính. */
+/* Chỉ đếm khi từ đứng ở vị trí của từ đệm, để "I like it" hay "what kind of music" không bị tính.
+   Mỗi mục: tên, mẫu, và hàm xét đoạn trước/sau (không dùng lookbehind vì Safari trước 16.4 không hỗ trợ). */
+const HEDGE_BEFORE = /\b(?:i|he|she|it|we|they|you|is|was|are|were|am|i'm|it's|he's|she's|we're|they're|that's|feel|feels|felt|just|get|got)\s+$/i;
+const isLikeFiller = (before, after) => (/(?:^\s*|[.!?]\s+|,\s*)$/.test(before) && /^\s*,/.test(after))
+  || (/\b(?:um+|uh+|er+|so|and|but|just)\s*,?\s+$/i.test(before) && /^(?:\s*,|\s+(?:um+|uh+|er+|you know|i|he|she|they|we|really|so|when)\b)/i.test(after))
+  || (/\b(?:is|was|were|are|i'm|it's|he's|she's|they're)\s+$/i.test(before) && /^(?:\s*,|\s+(?:um+|uh+|er+|you know|really|so|very|oh|wow|i)\b)/i.test(after))
+  || /^\s*,?\s+like\b/i.test(after);
 const FILLER_RES = [
   ['um', /\bu+m+\b|\buhm+\b/gi], ['uh', /\bu+h+\b/gi], ['er', /\be+r+m*\b/gi], ['hmm', /\bh+m+\b/gi],
-  ['like', /(?:(?<=,\s*)|(?<=^\s*|[.!?]\s+))like(?=\s*,)|(?<=\b(?:um+|uh+|er+|so|and|but|just)\s*,?\s+)like(?=\s*,|\s+(?:um+|uh+|er+|you know|i|he|she|they|we|really|so|when)\b)|(?<=\b(?:is|was|were|are|i'm|it's|he's|she's|they're)\s+)like(?=\s*,|\s+(?:um+|uh+|er+|you know|really|so|very|oh|wow|i)\b)|\blike(?=\s*,?\s+like\b)/gi],
-  ['you know', /(?<!\b(?:do|did|if|as|when|that|because|people|things|everything|let|don't|didn't|what|who|how|where|would|will|may|might)\s+)\byou know\b(?!\s+(?:how|what|who|where|why|when|which|that|him|her|them|me|the|a|about|if|whether|each|any|some|my|his|your)\b)/gi],
+  ['like', /\blike\b/gi, isLikeFiller],
+  ['you know', /\byou know\b/gi, (before, after) => !/\b(?:do|did|if|as|when|that|because|people|things|everything|let|don't|didn't|what|who|how|where|would|will|may|might)\s+$/i.test(before)
+    && !/^\s+(?:how|what|who|where|why|when|which|that|him|her|them|me|the|a|about|if|whether|each|any|some|my|his|your)\b/i.test(after)],
   ['actually', /\bactually\b/gi], ['basically', /\bbasically\b/gi],
-  ['I mean', /(?<!\b(?:what|that|do|know|if)\s+)\bi mean\b/gi],
-  ['kind of', /(?<=\b(?:i|he|she|it|we|they|you|is|was|are|were|am|i'm|it's|he's|she's|we're|they're|that's|feel|feels|felt|just|get|got)\s+)kind of\b/gi],
-  ['sort of', /(?<=\b(?:i|he|she|it|we|they|you|is|was|are|were|am|i'm|it's|he's|she's|we're|they're|that's|feel|feels|felt|just|get|got)\s+)sort of\b/gi]
+  ['I mean', /\bi mean\b/gi, (before) => !/\b(?:what|that|do|know|if)\s+$/i.test(before)],
+  ['kind of', /\bkind of\b/gi, (before) => HEDGE_BEFORE.test(before)],
+  ['sort of', /\bsort of\b/gi, (before) => HEDGE_BEFORE.test(before)]
 ];
 const PURE_FILLER = /^(u+m+|uhm+|u+h+|e+r+m*|h+m+|a+h+)$/i;
 
 function countFillers(text) {
   const out = {};
   text = String(text || '').replace(/’/g, "'");
-  for (const [name, rx] of FILLER_RES) {
-    const n = (text.match(rx) || []).length;
+  for (const [name, rx, test] of FILLER_RES) {
+    const n = [...text.matchAll(rx)].filter((m) => !test || test(text.slice(0, m.index), text.slice(m.index + m[0].length))).length;
     if (n) out[name] = n;
   }
   return out;
@@ -965,16 +997,17 @@ function renderStats() {
    ========================================================================== */
 const ONES = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ');
 const TENS = ' ten twenty thirty forty fifty sixty seventy eighty ninety'.split(' ');
-function numberWords(n) {
+/* plain = true: đọc theo số đếm (2015 -> two thousand fifteen) thay vì kiểu năm (twenty fifteen). */
+function numberWords(n, plain) {
   if (n >= 1e6) return [...numberWords(Math.floor(n / 1e6)), 'million', ...(n % 1e6 ? numberWords(n % 1e6) : [])];
   if (n < 20) return [ONES[n]];
   if (n < 100) return n % 10 ? [TENS[Math.floor(n / 10)], ONES[n % 10]] : [TENS[n / 10]];
-  if (n >= 1100 && n < 2100 && !(n >= 2000 && n < 2010) && n % 100) {
+  if (!plain && n >= 1100 && n < 2100 && !(n >= 2000 && n < 2010) && n % 100) {
     const low = n % 100;
     return [...numberWords(Math.floor(n / 100)), ...(low < 10 ? ['oh'] : []), ...numberWords(low)];
   }
   if (n < 1000) return [ONES[Math.floor(n / 100)], 'hundred', ...(n % 100 ? numberWords(n % 100) : [])];
-  return [...numberWords(Math.floor(n / 1000)), 'thousand', ...(n % 1000 ? numberWords(n % 1000) : [])];
+  return [...numberWords(Math.floor(n / 1000), true), 'thousand', ...(n % 1000 ? numberWords(n % 1000, true) : [])];
 }
 
 const ORDINALS = { one: 'first', two: 'second', three: 'third', five: 'fifth', eight: 'eighth', nine: 'ninth', twelve: 'twelfth' };
@@ -1017,19 +1050,47 @@ function wordKeys(word) {
   let parts;
   const num = numericKeys(w);
   if (num) parts = num;
-  else if (Object.hasOwn(CONTRACTIONS, w)) parts = CONTRACTIONS[w].split(' ');
+  else if (has(CONTRACTIONS, w)) parts = CONTRACTIONS[w].split(' ');
   else if (w.endsWith("n't")) parts = [w.slice(0, -3), 'not'];
   else {
     const m = w.match(/^(.+)'(m|re|ve|ll|d|s)$/);
     if (m && (m[2] !== 's' || IS_WORDS.has(m[1]))) parts = [m[1], { m: 'am', re: 'are', ve: 'have', ll: 'will', d: 'would', s: 'is' }[m[2]]];
     else parts = [w.replace(/'/g, '')];
   }
-  return parts.map((p) => {
-    let k = p;
-    if (k.length >= 6) k = k.replace('our', 'or').replace(/is(e|ed|es|ing|ation)$/, 'iz$1');
-    return Object.hasOwn(HOMOPHONES, k) ? HOMOPHONES[k] : k;
-  });
+  return parts.map(normKey);
 }
+function normKey(p) {
+  let k = p;
+  if (k.length >= 6) k = k.replace('our', 'or').replace(/is(e|ed|es|ing|ation)$/, 'iz$1');
+  return has(HOMOPHONES, k) ? HOMOPHONES[k] : k;
+}
+
+/* Một con số có thể đọc nhiều cách: 2015 = twenty fifteen = two thousand (and) fifteen. */
+function numberReadings(w) {
+  if (!/^\d{4}$/.test(w)) return [];
+  const n = Number(w);
+  const out = [numberWords(n, true)];
+  if (n % 100 === 0 && n % 1000) out.push([...numberWords(n / 100), 'hundred']);
+  if (n > 2000 && n < 2010) out.push(['twenty', 'oh', ONES[n % 10]]);
+  return out.map((r) => r.map(normKey));
+}
+/* Tách danh sách từ thành khóa so khớp; other là chuỗi khóa của bản bên kia để chọn cách đọc số. */
+function flattenKeys(list, other = '') {
+  const out = [];
+  let money = null; // "$2.5 million" đọc là "two point five million dollars"
+  list.forEach((w, idx) => {
+    if (PURE_FILLER.test(w.text)) return;
+    let keys = wordKeys(w.text);
+    const alt = other && numberReadings(w.text).find((r) => other.includes(` ${r.join(' ')} `));
+    if (alt && !other.includes(` ${keys.join(' ')} `)) keys = alt;
+    const next = list[idx + 1];
+    if (/^\$\d/.test(w.text) && next && /^(?:hundred|thousand|million|billion|trillion)$/i.test(next.text)) { keys = keys.slice(0, -1); money = { key: 'dollars', idx }; }
+    out.push(...keys.map((key) => ({ key, idx })));
+    if (money && money.idx !== idx) { out.push(money); money = null; }
+  });
+  return out;
+}
+const joinKeys = (flat) => ` ${flat.map((x) => x.key).filter((k) => k !== 'and').join(' ')} `;
 
 function levenshtein(a, b) {
   let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
@@ -1085,19 +1146,18 @@ function alignKeys(a, b) {
 function diffWords(rawSegments, edited) {
   const rawWords = rawSegments.flatMap((s) => words(s.text).map((t) => ({ text: t, conf: s.conf })));
   const out = [...edited.matchAll(WORD_RE)].map((m) => ({ text: m[0], start: m.index, end: m.index + m[0].length, type: 'ok', heard: '' }));
-  const flat = (list) => list.flatMap((w, idx) => (PURE_FILLER.test(w.text) ? [] : wordKeys(w.text).map((key) => ({ key, idx }))));
-  const A = flat(rawWords);
-  const B = flat(out);
+  const A = flattenKeys(rawWords, joinKeys(flattenKeys(out)));
+  const B = flattenKeys(out, joinKeys(flattenKeys(rawWords)));
   const info = out.map(() => ({ eq: 0, sub: 0, miss: 0, raw: new Set() }));
   const lost = new Map(); // từ máy nghe -> vị trí chèn
-  const usedRaw = new Set();
+  const usedRaw = new Map(); // từ máy nghe -> từ trong bản đã sửa
   for (const [i, j, at] of alignKeys(A.map((x) => x.key), B.map((x) => x.key))) {
     if (i >= 0 && j >= 0) {
       const inf = info[B[j].idx];
       const same = A[i].key === B[j].key || (B[j].key === 'a' && A[i].key === 'one' && /^\$?\d/.test(rawWords[A[i].idx].text)); // "100" = "a hundred"
       inf[same ? 'eq' : 'sub']++;
       inf.raw.add(A[i].idx);
-      usedRaw.add(A[i].idx);
+      usedRaw.set(A[i].idx, B[j].idx);
     } else if (j >= 0) info[B[j].idx].miss++;
     else if (!lost.has(A[i].idx)) lost.set(A[i].idx, at < B.length ? B[at].idx : out.length);
   }
@@ -1115,7 +1175,9 @@ function diffWords(rawSegments, edited) {
     else if (inf.miss) w.type = 'missing';
     else if (heard.some((h) => h.conf > 0 && h.conf < 0.75)) { w.type = 'low'; w.conf = Math.min(...heard.map((h) => h.conf || 1)); }
   });
-  const extras = [...lost].filter(([r]) => !usedRaw.has(r)).map(([r, before]) => ({ text: rawWords[r].text, before }));
+  // Chiều ngược lại: máy ghi "two thousand and fifteen", bạn sửa thành "2015".
+  const numberAnd = (r) => rawWords[r].text.toLowerCase() === 'and' && usedRaw.has(r - 1) && usedRaw.get(r - 1) === usedRaw.get(r + 1) && /^\$?\d/.test(out[usedRaw.get(r - 1)].text);
+  const extras = [...lost].filter(([r]) => !usedRaw.has(r) && !numberAnd(r)).map(([r, before]) => ({ text: rawWords[r].text, before }));
   return { words: out, extras };
 }
 
@@ -1149,8 +1211,9 @@ function openAnalysis() {
   renderGrammar();
   renderShadow();
   $('feedback').value = S.feedback;
-  $('band').value = S.band ? String(S.band) : '';
-  $('promptText').textContent = buildPrompt(recordOf(S));
+  fillScores($('sessionScores'), S);
+  renderFluency();
+  ensurePauses(S);
   saveSession();
   syncWords(S.id, diffList(currentDiff));
   $('compareBtn').hidden = attemptsOf(S.question.text).length < 2;
@@ -1294,7 +1357,7 @@ async function openWord(word, type = 'ok', heard = '') {
   $('wordTitle').textContent = word;
   $('wordBody').innerHTML = wordBodyHtml(word, type, heard, null, 'loading');
   $('wordDialog').dataset.word = word;
-  if (!$('wordDialog').open) $('wordDialog').showModal();
+  openDialog($('wordDialog'));
   let entry = null;
   let state = 'ok';
   try { entry = await lookup(word); } catch { state = 'error'; }
@@ -1538,6 +1601,7 @@ ${questionText({ text: r.question, points: r.points, explain: r.explain })}
 - Thời lượng: ${r.duration ? `${mmss(r.duration)} / giới hạn ${mmss(r.limit)} (${timeStatus(r).text})` : 'không ghi âm'}
 - Số từ: ${r.wordCount}; tốc độ: ${r.wpm ? `${r.wpm} WPM` : 'không có'}
 - Từ đệm: ${fillerTotal(r.fillers) ? fillerText(r.fillers) : 'không có'}
+- Khoảng lặng đo từ file ghi âm: ${pauseText(r.pauses) || 'không có dữ liệu'}
 
 ## Bản máy nghe được (Speech Recognition, có thể sai)
 <raw_transcript>
@@ -1562,7 +1626,7 @@ ${data.rubric}
 4. Gợi ý nâng cấp từ vựng và collocation lên band 7.0–8.0, chỉ rõ thay cho từ nào trong bài.
 5. Viết lại bài mẫu band 7.5–8.0, giữ nguyên ý tưởng của tôi, giọng văn nói tự nhiên, độ dài nói vừa ${mmss(limit)}.
 6. Nêu 3 việc ưu tiên cần luyện tiếp.
-7. Dòng cuối cùng ghi đúng dạng: Overall Band: X.X`;
+7. ${SCORE_LINES}`;
 }
 
 /* ==========================================================================
@@ -1576,7 +1640,7 @@ function recordOf(s) {
     duration: Math.round(s.duration * 10) / 10, limit: s.limit, wpm: wpmOf(s), wordCount: words(s.edited).length, fillers: countFillers(s.edited),
     raw: s.raw, segments: s.segments, edited: s.edited, corrected: s.grammarFor === s.edited && s.corrected !== s.edited ? s.corrected : '',
     diff: diff ? diffList(diff) : [], match: diff ? matchPct(diff) : null,
-    feedback: s.feedback, band: s.band, notes: s.notes, mockId: s.mockId, hasAudio: s.audioStored, pinned: s.pinned
+    feedback: s.feedback, band: s.band, criteria: s.criteria, pauses: s.pauses, notes: s.notes, mockId: s.mockId, hasAudio: s.audioStored, pinned: s.pinned
   };
 }
 
@@ -1662,7 +1726,7 @@ function reportMd(h) {
     section('Thống kê', [
       `- Ngày luyện: ${dateText(h.at)}`,
       h.duration ? `- Thời lượng: ${mmss(h.duration)} / ${mmss(h.limit)} (${timeStatus(h).text})` : '- Thời lượng: không ghi âm',
-      `- Số từ: ${h.wordCount ?? words(h.edited || '').length}`, h.wpm ? `- Tốc độ: ${h.wpm} WPM` : '', h.band ? `- Band: ${h.band}` : '',
+      `- Số từ: ${h.wordCount ?? words(h.edited || '').length}`, h.wpm ? `- Tốc độ: ${h.wpm} WPM` : '', h.band ? `- Band: ${h.band}` : '', criteriaText(h.criteria) ? `- Từng tiêu chí: ${criteriaText(h.criteria)}` : '', pauseText(h.pauses) ? `- Khoảng lặng: ${pauseText(h.pauses)}` : '',
       `- Từ đệm: ${fillerTotal(h.fillers) ? fillerText(h.fillers) : 'không có'}`
     ].filter(Boolean).join('\n')) +
     section('Bài tôi đã nói', h.edited) + section('Bản đã sửa ngữ pháp', h.corrected) + section('Bản máy nghe được', h.raw) +
@@ -1839,11 +1903,11 @@ function bind() {
   $('copyPrompt').addEventListener('click', () => copyText(buildPrompt(recordOf(S)), 'Đã sao chép prompt. Dán vào Claude để chấm.'));
   $('feedback').addEventListener('input', (e) => {
     S.feedback = e.target.value;
-    const band = parseBand(S.feedback);
-    if (band) { S.band = band; $('band').value = String(band); }
+    Object.assign(S, mergeScores(S, parseScores(S.feedback)));
+    fillScores($('sessionScores'), S);
     persistSoon();
   });
-  $('band').addEventListener('change', (e) => { S.band = cleanBand(e.target.value); e.target.value = S.band ? String(S.band) : ''; persistSoon(); });
+  $('sessionScores').addEventListener('change', () => { Object.assign(S, readScores($('sessionScores'))); fillScores($('sessionScores'), S); persistSoon(); });
   $('compareBtn').addEventListener('click', () => { flushPersist(); openCompare(S.question.text); });
   $('pinBtn').addEventListener('click', () => { S.pinned = !S.pinned; saveSession(); renderPin(); });
   $('copyScriptBtn').addEventListener('click', () => copyText(S.edited, 'Đã sao chép script'));
@@ -1875,20 +1939,22 @@ function bind() {
     if (act === 'delete' && confirm('Xóa bài luyện này? Không thể khôi phục.')) {
       store(KEYS.history, loadList(KEYS.history).filter((x) => x.id !== id));
       audioDb.remove(id);
+      forgetSource(id);
       if (S.id === id) S.deleted = true;
       renderHistory();
     }
   });
   $('historyList').addEventListener('change', (e) => {
     if (!e.target.matches('[data-feedback]')) return;
-    const band = parseBand(e.target.value);
-    if (patchHistory(e.target.closest('details').dataset.id, { feedback: e.target.value, ...(band ? { band } : {}) })) toast('Đã lưu nhận xét');
+    const { id } = e.target.closest('details').dataset;
+    const h = loadList(KEYS.history).find((x) => x.id === id);
+    if (h && patchHistory(id, { feedback: e.target.value, ...mergeScores(h, parseScores(e.target.value)) })) toast('Đã lưu nhận xét');
   });
   $('historyList').addEventListener('toggle', (e) => { if (e.target.open) loadHistoryAudio(e.target); }, true);
 
   /* Hộp thoại */
-  $('settingsBtn').addEventListener('click', () => { if (!blockedByRecording()) $('settingsDialog').showModal(); });
-  $$('dialog').forEach((d) => d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('[data-close]')) d.close(); }));
+  $('settingsBtn').addEventListener('click', () => { if (!blockedByRecording()) openDialog($('settingsDialog')); });
+  $$('dialog').forEach((d) => d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('[data-close]')) closeDialog(d); }));
 
   window.addEventListener('beforeunload', (e) => {
     flushPersist();

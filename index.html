@@ -70,6 +70,11 @@
             <p id="resumeText" lang="en"></p>
             <div class="actions"><button type="button" class="btn sm primary" id="resumeBtn">Làm tiếp</button><button type="button" class="btn sm quiet danger" id="discardBtn">Bỏ bài này</button></div>
           </div>
+          <div class="card resume" data-mock-resume hidden>
+            <h2>Bài thi thử đang dở</h2>
+            <p></p>
+            <div class="actions"><button type="button" class="btn sm primary" data-mock="resume">Thi tiếp</button><button type="button" class="btn sm quiet" data-mock="drop">Kết thúc bài này</button></div>
+          </div>
           <div class="card" id="pickedCard"></div>
           <details class="card" id="addBox">
             <summary>Thêm câu hỏi của tôi</summary>
@@ -186,6 +191,11 @@
           </div>
         </div>
 
+        <div class="card" id="fluencyCard">
+          <h2>Độ trôi chảy</h2>
+          <div id="fluencyBody"></div>
+        </div>
+
         <div class="card">
           <h2>Luyện shadowing</h2>
           <p class="muted small">Nghe từng cụm rồi nói đuổi theo. Bấm vào một câu để đọc từ câu đó.</p>
@@ -210,8 +220,14 @@
           </div>
           <details id="promptBox"><summary>Xem trước prompt</summary><pre id="promptText"></pre></details>
           <label class="field">Dán nhận xét từ Claude để lưu cùng bài nói<textarea id="feedback" rows="6"></textarea></label>
-          <label class="field band">Band Overall<input type="number" id="band" min="1" max="9" step="0.5" inputmode="decimal"></label>
-          <p class="muted small">Band được tự đọc từ nhận xét nếu có dòng "Overall Band", và dùng để vẽ biểu đồ tiến bộ.</p>
+          <fieldset class="scores" id="sessionScores"><legend>Band Claude chấm</legend>
+            <label class="field">Overall<input type="number" data-score="band" min="1" max="9" step="0.5" inputmode="decimal"></label>
+            <label class="field">Fluency<input type="number" data-score="fc" min="1" max="9" step="0.5" inputmode="decimal"></label>
+            <label class="field">Lexical<input type="number" data-score="lr" min="1" max="9" step="0.5" inputmode="decimal"></label>
+            <label class="field">Grammar<input type="number" data-score="gra" min="1" max="9" step="0.5" inputmode="decimal"></label>
+            <label class="field">Pronunciation<input type="number" data-score="p" min="1" max="9" step="0.5" inputmode="decimal"></label>
+          </fieldset>
+          <p class="muted small">Điểm được tự đọc từ nhận xét và dùng để vẽ biểu đồ tiến bộ. Bạn có thể sửa lại nếu máy đọc sai.</p>
         </div>
 
         <div class="actions end">
@@ -241,9 +257,14 @@
     <!-- Thi thử -->
     <section id="examView" class="view" hidden aria-labelledby="examTitle">
       <h1 id="examTitle" class="step-title" tabindex="-1">Thi thử trọn bài</h1>
+      <div class="card resume" data-mock-resume hidden>
+        <h2>Bài thi thử đang dở</h2>
+        <p></p>
+        <div class="actions"><button type="button" class="btn sm primary" data-mock="resume">Thi tiếp</button><button type="button" class="btn sm quiet" data-mock="drop">Kết thúc bài này</button></div>
+      </div>
       <div id="examHome" class="stack">
         <div class="card">
-          <p>Giám khảo ảo đọc câu hỏi, bạn trả lời liên tục từ Part 1 đến Part 3 trong khoảng 12 phút.</p>
+          <p>Giám khảo ảo đọc câu hỏi, bạn trả lời liên tục từ Part 1 đến Part 3 trong khoảng 12 phút. Nếu bị gián đoạn, bạn có thể thi tiếp từ câu đang dở.</p>
           <ul class="plain">
             <li><b>Part 1:</b> 6 câu thuộc 2 chủ đề</li>
             <li><b>Part 2:</b> 1 cue card, có thời gian chuẩn bị và ô ghi chú</li>
@@ -261,12 +282,18 @@
         <p class="muted" id="examMeta"></p>
         <div class="card">
           <h2>Nhờ Claude chấm cả bài</h2>
-          <p class="muted small">Nên sửa lại script từng câu trước, vì bản máy chép có thể sai.</p>
+          <p class="muted small">Nên sửa lại script các câu bên dưới trước, vì bản máy chép có thể sai.</p>
           <div class="actions"><button type="button" class="btn primary" id="examPrompt">Copy prompt chấm cả bài</button><a class="btn" href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Mở Claude</a></div>
           <label class="field after">Dán nhận xét từ Claude<textarea id="examFeedback" rows="5"></textarea></label>
-          <label class="field band">Band Overall<input type="number" id="examBand" min="1" max="9" step="0.5" inputmode="decimal"></label>
+          <fieldset class="scores" id="examScores"><legend>Band Claude chấm</legend>
+            <label class="field">Overall<input type="number" data-score="band" min="1" max="9" step="0.5" inputmode="decimal"></label>
+            <label class="field">Fluency<input type="number" data-score="fc" min="1" max="9" step="0.5" inputmode="decimal"></label>
+            <label class="field">Lexical<input type="number" data-score="lr" min="1" max="9" step="0.5" inputmode="decimal"></label>
+            <label class="field">Grammar<input type="number" data-score="gra" min="1" max="9" step="0.5" inputmode="decimal"></label>
+            <label class="field">Pronunciation<input type="number" data-score="p" min="1" max="9" step="0.5" inputmode="decimal"></label>
+          </fieldset>
         </div>
-        <div class="card"><h2>Các câu trả lời</h2><ul class="rows" id="examAnswers"></ul></div>
+        <div class="card"><h2>Các câu trả lời</h2><p class="muted small">Nghe lại và sửa script ngay tại đây. Thay đổi tự lưu.</p><ul class="answers" id="examAnswers"></ul></div>
         <div class="actions"><button type="button" class="btn" id="examBack">Về trang thi thử</button></div>
       </div>
     </section>
@@ -282,10 +309,12 @@
     <!-- Tiến bộ -->
     <section id="progressView" class="view" hidden aria-labelledby="progressTitle">
       <h1 id="progressTitle" class="step-title" tabindex="-1">Tiến bộ</h1>
-      <dl class="stats four" id="progressStats"></dl>
+      <dl class="stats" id="progressStats"></dl>
       <div class="card"><h2>Tốc độ nói (WPM)</h2><p class="muted small">Phần lớn người nói tự nhiên ở khoảng 120–160 WPM.</p><div class="chart" id="chartWpm"></div></div>
       <div class="card"><h2>Từ đệm trên 100 từ</h2><p class="muted small">Càng thấp càng tốt. Máy thường bỏ qua um, uh, nên số này chỉ đúng khi bạn thêm lại vào script.</p><div class="chart" id="chartFiller"></div></div>
-      <div class="card"><h2>Band do Claude ước lượng</h2><p class="muted small">Gồm band của từng bài và của bài thi thử.</p><div class="chart" id="chartBand"></div></div>
+      <div class="card"><h2>Khoảng lặng (% thời gian nói)</h2><p class="muted small">Tính các chỗ dừng từ 0,5 giây, đo từ file ghi âm. Mỗi bài thi thử được gộp thành một điểm.</p><div class="chart" id="chartSilence"></div></div>
+      <div class="card"><h2>Band Overall do Claude ước lượng</h2><p class="muted small">Gồm band của từng bài và của bài thi thử.</p><div class="chart" id="chartBand"></div></div>
+      <div class="card"><h2>Band theo 4 tiêu chí</h2><div id="criteriaBody"></div></div>
       <div class="card"><h2>Từ hay bị nghe sai</h2><div class="chips" id="worstWords"></div></div>
     </section>
   </main>
