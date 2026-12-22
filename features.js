@@ -172,6 +172,120 @@ function readScores(root) {
 }
 
 /* ==========================================================================
+   Chấm phát âm bằng Gemini: Claude không nhận file âm thanh, Gemini thì có.
+   Trang không gọi API; người dùng tự đính kèm file và dán prompt.
+   ========================================================================== */
+/* WAV PCM 16 bit, một kênh: định dạng phổ biến nhất (Chrome ghi ra WebM, không phải nơi nào cũng nhận). */
+function wavFrom(samples, rate) {
+  const view = new DataView(new ArrayBuffer(44 + samples.length * 2));
+  const tag = (at, s) => [...s].forEach((c, i) => view.setUint8(at + i, c.charCodeAt(0)));
+  tag(0, 'RIFF'); view.setUint32(4, 36 + samples.length * 2, true); tag(8, 'WAVEfmt ');
+  view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+  view.setUint32(24, rate, true); view.setUint32(28, rate * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+  tag(36, 'data'); view.setUint32(40, samples.length * 2, true);
+  for (let i = 0; i < samples.length; i++) {
+    const v = Math.max(-1, Math.min(1, samples[i]));
+    view.setInt16(44 + i * 2, v < 0 ? v * 0x8000 : v * 0x7fff, true);
+  }
+  return new Blob([view], { type: 'audio/wav' });
+}
+const audioExt = (blob) => (/wav/.test(blob.type) ? 'wav' : /mp4/.test(blob.type) ? 'm4a' : /ogg/.test(blob.type) ? 'ogg' : 'webm');
+async function geminiFile(session) {
+  let blob = session.blob;
+  try {
+    const audio = await decodeAudio(blob);
+    blob = wavFrom(audio.getChannelData(0), audio.sampleRate);
+  } catch (err) { console.warn('Đổi sang WAV:', err); } // không đổi được thì dùng file gốc
+  return new File([blob], `ielts-part${session.question.part}-${fileStamp(session.at)}.${audioExt(blob)}`, { type: blob.type });
+}
+
+function buildPronPrompt(s) {
+  const script = s.edited.trim();
+  const q = s.question;
+  return `Bạn là giám khảo IELTS Speaking và giáo viên ngữ âm. Tôi đính kèm file ghi âm bài nói của tôi. Hãy nghe kỹ file đó và chỉ đánh giá phát âm, nhận xét bằng tiếng Việt. Nếu bạn không thấy hoặc không nghe được file, hãy nói ngay và dừng lại, đừng chấm từ script.
+
+## Câu hỏi (Part ${q.part})
+${questionText(q)}
+
+${script ? `## Những gì tôi nói (tôi tự ghi, có thể sai)
+<transcript>
+${script}
+</transcript>` : `## Script
+Tôi chưa có script. Trước tiên hãy chép lại nguyên văn những gì tôi nói bằng tiếng Anh, giữ nguyên lỗi ngữ pháp và cả um, uh.`}
+
+## Yêu cầu
+1. Bảng các từ tôi đọc sai hoặc không rõ: từ, thời điểm trong file (phút:giây), tôi đọc thành âm gì, IPA đúng (${settings.accent === 'en-GB' ? 'Anh-Anh' : 'Anh-Mỹ'}), cách sửa cho người Việt.
+2. Nhận xét âm cuối, trọng âm từ, trọng âm câu, nối âm, ngữ điệu và ngắt nhịp, mỗi ý kèm ví dụ trong bài.
+3. Giọng địa phương không phải là lỗi nếu vẫn dễ hiểu. Chỗ nào nghe không chắc thì ghi "không chắc", đừng đoán.
+4. Ước lượng band Pronunciation theo tiêu chí IELTS, kèm lý do.
+5. Nêu 3 việc nên luyện trước và một câu để luyện cho mỗi việc.
+6. Kết thúc bằng đúng dòng sau, chỉ thay X.X bằng điểm:
+Pronunciation: X.X`;
+}
+
+/* Điểm phát âm từ Gemini có nghe audio nên được ưu tiên hơn điểm Claude suy đoán từ script. */
+function withPron(scores, pron) {
+  const p = (parseScores(pron || '').criteria || {}).p;
+  return p ? { ...scores, criteria: { ...(scores.criteria || {}), p } } : scores;
+}
+
+/* Thẻ nằm ở bước Phân tích; bài có ghi âm mà chưa có script thì hiện từ bước Sửa script. */
+function renderGemini() {
+  const card = $('geminiCard');
+  if (step === 4) $('claudeCard').before(card);
+  else $('fillerDetail').after(card);
+  card.hidden = !(step === 4 || (step === 3 && S.blob));
+  $('geminiReady').hidden = !S.blob;
+  $('geminiNone').hidden = Boolean(S.blob);
+  $('geminiNoScript').hidden = Boolean(S.edited.trim());
+  if ($('pron').value !== S.pron) $('pron').value = S.pron;
+  if ($('geminiBox').open && S.question) $('geminiPrompt').textContent = buildPronPrompt(S);
+}
+
+function bindGemini() {
+  const file = async (button) => {
+    button.disabled = true;
+    try { return await geminiFile(S); } finally { button.disabled = false; }
+  };
+  $('geminiBtn').addEventListener('click', async (e) => {
+    const session = S;
+    if (!session.blob) return;
+    const copied = copyText(buildPronPrompt(session), 'Đã copy prompt và tải file ghi âm. Mở Gemini, đính kèm file rồi dán prompt.');
+    const f = await file(e.currentTarget);
+    await copied;
+    downloadBlob(f, f.name);
+    session.audioSafe = true;
+  });
+  // Trên điện thoại có thể gửi thẳng file sang ứng dụng Gemini.
+  let canShare = false;
+  try { canShare = PHONE && navigator.canShare({ files: [new File(['x'], 'a.wav', { type: 'audio/wav' })] }); } catch { /* không hỗ trợ */ }
+  $('geminiShare').hidden = !canShare;
+  $('geminiShare').addEventListener('click', async (e) => {
+    if (!S.blob) return;
+    const copied = copyText(buildPronPrompt(S), 'Đã copy prompt. Chọn Gemini rồi dán prompt vào.');
+    const f = await file(e.currentTarget);
+    await copied;
+    try { await navigator.share({ files: [f] }); } catch (err) {
+      if (err.name !== 'AbortError') toast('Không chia sẻ được file. Hãy dùng nút tải file.');
+    }
+  });
+  $('geminiRecord').addEventListener('click', () => {
+    if (!leaveSession()) return;
+    setSetting('recMode', PHONE ? 'audio' : 'both');
+    syncSettings();
+    retry();
+  });
+  $('geminiBox').addEventListener('toggle', renderGemini);
+  $('pron').addEventListener('input', (e) => {
+    S.pron = e.target.value;
+    Object.assign(S, withPron({ band: S.band, criteria: S.criteria }, S.pron));
+    fillScores($('sessionScores'), S);
+    if (step === 4) $('promptText').textContent = buildPrompt(recordOf(S));
+    persistSoon();
+  });
+}
+
+/* ==========================================================================
    Khoảng lặng trong file ghi âm (dữ liệu về độ trôi chảy)
    ========================================================================== */
 /* Đo năng lượng từng khung 20 ms, ngưỡng tự chỉnh theo độ ồn của bản ghi. */
@@ -214,14 +328,18 @@ function pausesFrom(samples, rate) {
     ratio: Math.round((silence / span) * 100), list: [...list].sort((a, b) => b[1] - a[1]).slice(0, 12).sort((a, b) => a[0] - b[0])
   };
 }
-async function measurePauses(blob) {
+/* Giải mã file ghi âm về 16 kHz. */
+async function decodeAudio(blob) {
   const Ctx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-  if (!Ctx) return { unclear: true };
+  if (!Ctx) throw new Error('Trình duyệt không giải mã được âm thanh');
   const bytes = await blob.arrayBuffer();
-  const audio = await new Promise((resolve, reject) => {
+  return new Promise((resolve, reject) => {
     const p = new Ctx(1, 1, 16000).decodeAudioData(bytes, resolve, reject);
     if (p && p.catch) p.catch(reject);
   });
+}
+async function measurePauses(blob) {
+  const audio = await decodeAudio(blob);
   return pausesFrom(audio.getChannelData(0), audio.sampleRate);
 }
 async function ensurePauses(session) {
@@ -818,7 +936,7 @@ function cleanRecord(h) {
     raw: text(h.raw), segments: arr(h.segments).filter((s) => typeof s.text === 'string').map((s) => ({ text: s.text, conf: num(s.conf) })),
     edited: text(h.edited), corrected: text(h.corrected),
     diff: arr(h.diff).filter((d) => ['wrong', 'missing', 'extra'].includes(d.type)).map((d) => ({ word: text(d.word, 200), heard: text(d.heard, 200), type: d.type })),
-    match: Number.isFinite(h.match) ? h.match : null, feedback: text(h.feedback), band: cleanBand(h.band ?? ''), criteria: cleanCriteria(h.criteria), pauses: cleanPauses(h.pauses), notes: text(h.notes),
+    match: Number.isFinite(h.match) ? h.match : null, feedback: text(h.feedback), pron: text(h.pron), band: cleanBand(h.band ?? ''), criteria: cleanCriteria(h.criteria), pauses: cleanPauses(h.pauses), notes: text(h.notes),
     mockId: text(h.mockId, 80), hasAudio: false, pinned: h.pinned === true
   };
 }
@@ -865,6 +983,7 @@ async function importBackup(file) {
 let installPrompt = null;
 
 function bindFeatures() {
+  bindGemini();
   updateWordCount();
 
   $('examStart').addEventListener('click', startMock);

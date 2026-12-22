@@ -209,7 +209,7 @@ function newSession(question) {
   return {
     id: uid(), at: null, question, segments: [], raw: '', edited: '', corrected: '',
     duration: 0, limit: 0, blob: null, url: '', phase: 'idle',
-    issues: null, grammarFor: null, feedback: '', band: null, criteria: null, pauses: null, notes: '', pinned: false, mockId: '', revealed: false,
+    issues: null, grammarFor: null, feedback: '', pron: '', band: null, criteria: null, pauses: null, notes: '', pinned: false, mockId: '', revealed: false,
     saved: false, deleted: false, unsafe: false, audioSafe: false, audioStored: false
   };
 }
@@ -218,7 +218,7 @@ const isBusy = () => ['asking', 'starting', 'prep', 'ready', 'rec', 'stopping'].
 const hasContent = () => Boolean(S.question && (S.edited.trim() || S.blob));
 
 /* --- Bản nháp: tự lưu mọi thay đổi để tải lại trang không mất bài --- */
-const DRAFT_FIELDS = ['id', 'at', 'question', 'segments', 'raw', 'edited', 'duration', 'limit', 'notes'];
+const DRAFT_FIELDS = ['id', 'at', 'question', 'segments', 'raw', 'edited', 'duration', 'limit', 'notes', 'pron', 'criteria'];
 let persistTimer = 0;
 function persistSoon() {
   clearTimeout(persistTimer);
@@ -251,6 +251,7 @@ async function attachAudio(session) {
   if (step === 1) renderPick(); // bài chỉ có ghi âm: lúc này mới biết để hiện thẻ "Bài đang làm dở"
   if (step === 2 && !isBusy()) renderRecorder();
   if (step === 4) ensurePauses(S);
+  if (step > 2) renderGemini();
   renderSteps();
 }
 function restoreDraft() {
@@ -258,7 +259,7 @@ function restoreDraft() {
   if (!d || !d.question || !str(d.question.text) || ![1, 2, 3].includes(d.question.part)) return;
   if (loadList(KEYS.history).some((h) => h.id === d.id)) { clearDraft(); return; }
   S = newSession(d.question);
-  Object.assign(S, { id: String(d.id), at: d.at || null, raw: str(d.raw), edited: String(d.edited || ''), duration: Number(d.duration) || 0, limit: Number(d.limit) || 0, notes: String(d.notes || '') });
+  Object.assign(S, { id: String(d.id), at: d.at || null, raw: str(d.raw), edited: String(d.edited || ''), duration: Number(d.duration) || 0, limit: Number(d.limit) || 0, notes: String(d.notes || ''), pron: str(d.pron), criteria: cleanCriteria(d.criteria) });
   S.segments = asSegments(d.segments, S.raw);
   S.phase = S.duration ? 'done' : 'idle';
   picked = d.question;
@@ -281,7 +282,7 @@ function sessionFromRecord(h) {
   return Object.assign(newSession({ id: `h-${h.id}`, part: h.part, topic: h.topic, text: h.question, points: h.points || [], explain: h.explain || '' }), {
     id: h.id, at: h.at, raw: h.raw || '', edited: h.edited || '', corrected: h.corrected || h.edited || '', grammarFor: h.edited || '',
     segments: asSegments(h.segments, h.raw), duration: Number(h.duration) || 0, limit: Number(h.limit) || 0, phase: h.duration ? 'done' : 'idle',
-    feedback: h.feedback || '', band: h.band || null, criteria: h.criteria || null, pauses: h.pauses || null, notes: h.notes || '',
+    feedback: h.feedback || '', pron: h.pron || '', band: h.band || null, criteria: h.criteria || null, pauses: h.pauses || null, notes: h.notes || '',
     pinned: Boolean(h.pinned), mockId: h.mockId || '', saved: true, audioStored: Boolean(h.hasAudio)
   });
 }
@@ -424,6 +425,7 @@ function placePlayer(where) {
   const anchor = where === 'step2' ? $('recNotice') : where === 'step4' ? $('fluencyCard') : $('step3').querySelector('[data-question]');
   anchor.after(card);
   card.hidden = !S.url;
+  renderGemini();
 }
 
 function questionHtml(q) {
@@ -1664,11 +1666,16 @@ ${r.edited}
 ## Từ lệch giữa hai bản (nghi phát âm chưa rõ)
 ${r.diff.length ? r.diff.map((d) => `- ${diffLine(d)}`).join('\n') : r.raw ? '- Không có' : '- Không so sánh được'}
 
-## Tiêu chí chấm
+${(r.pron || '').trim() ? `## Nhận xét phát âm từ Gemini (Gemini đã nghe file ghi âm, có thể sai)
+<pronunciation_feedback>
+${r.pron.trim()}
+</pronunciation_feedback>
+
+` : ''}## Tiêu chí chấm
 ${data.rubric}
 
 ## Yêu cầu
-1. Ước lượng band cho từng tiêu chí trong 4 tiêu chí và Overall, mỗi điểm kèm lý do và dẫn chứng từ bài nói. Bạn không nghe được audio, nên hãy nói rõ điểm Pronunciation chỉ là suy đoán từ danh sách từ lệch.
+1. Ước lượng band cho từng tiêu chí trong 4 tiêu chí và Overall, mỗi điểm kèm lý do và dẫn chứng từ bài nói. ${(r.pron || '').trim() ? 'Bạn không nghe được audio, nên hãy chấm Pronunciation dựa trên nhận xét của Gemini ở trên và nói rõ điều đó.' : 'Bạn không nghe được audio, nên hãy nói rõ điểm Pronunciation chỉ là suy đoán từ danh sách từ lệch.'}
 2. Liệt kê lỗi ngữ pháp theo bảng: câu gốc, câu sửa, giải thích ngắn bằng tiếng Việt. Transcript nói thường thiếu dấu câu, nên bỏ qua lỗi dấu câu và viết hoa.
 3. Với các từ lệch, đoán âm tôi có thể đọc sai (âm cuối, trọng âm, nguyên âm dài/ngắn...), kèm IPA và cách sửa cho người Việt.
 4. Gợi ý nâng cấp từ vựng và collocation lên band 7.0–8.0, chỉ rõ thay cho từ nào trong bài.
@@ -1688,7 +1695,7 @@ function recordOf(s) {
     duration: Math.round(s.duration * 10) / 10, limit: s.limit, wpm: wpmOf(s), wordCount: words(s.edited).length, fillers: countFillers(s.edited),
     raw: s.raw, segments: s.segments, edited: s.edited, corrected: s.grammarFor === s.edited && s.corrected !== s.edited ? s.corrected : '',
     diff: diff ? diffList(diff) : [], match: diff ? matchPct(diff) : null,
-    feedback: s.feedback, band: s.band, criteria: s.criteria, pauses: s.pauses, notes: s.notes, mockId: s.mockId, hasAudio: s.audioStored, pinned: s.pinned
+    feedback: s.feedback, pron: s.pron, band: s.band, criteria: s.criteria, pauses: s.pauses, notes: s.notes, mockId: s.mockId, hasAudio: s.audioStored, pinned: s.pinned
   };
 }
 
@@ -1754,6 +1761,7 @@ function renderHistory() {
         ${block('Từ lệch', (h.diff || []).map(diffLine).join('\n'), 'vi')}
         ${fillerTotal(h.fillers) ? `<p class="small muted">Từ đệm: ${esc(fillerText(h.fillers))}</p>` : ''}
         <label class="field">Nhận xét từ Claude<textarea rows="4" data-feedback>${esc(h.feedback)}</textarea></label>
+        ${h.pron ? `<label class="field">Nhận xét phát âm từ Gemini<textarea rows="4" data-pron>${esc(h.pron)}</textarea></label>` : ''}
         <div class="actions">
           <button type="button" class="btn sm" data-h="open">Mở lại để sửa, phân tích</button>
           <button type="button" class="btn sm" data-h="again">Luyện lại câu này</button>
@@ -1779,7 +1787,7 @@ function reportMd(h) {
     ].filter(Boolean).join('\n')) +
     section('Bài tôi đã nói', h.edited) + section('Bản đã sửa ngữ pháp', h.corrected) + section('Bản máy nghe được', h.raw) +
     section('Từ lệch (nghi phát âm chưa rõ)', (h.diff || []).map((d) => `- ${diffLine(d)}`).join('\n')) +
-    section('Nhận xét từ Claude', h.feedback);
+    section('Nhận xét từ Claude', h.feedback) + section('Nhận xét phát âm từ Gemini', h.pron);
 }
 const saveMd = (text, name) => downloadBlob(new Blob([text], { type: 'text/markdown;charset=utf-8' }), name);
 
@@ -1962,7 +1970,7 @@ function bind() {
   $('copyPrompt').addEventListener('click', () => copyText(buildPrompt(recordOf(S)), 'Đã sao chép prompt. Dán vào Claude để chấm.'));
   $('feedback').addEventListener('input', (e) => {
     S.feedback = e.target.value;
-    Object.assign(S, mergeScores(S, parseScores(S.feedback)));
+    Object.assign(S, withPron(mergeScores(S, parseScores(S.feedback)), S.pron));
     fillScores($('sessionScores'), S);
     persistSoon();
   });
@@ -2004,10 +2012,15 @@ function bind() {
     }
   });
   $('historyList').addEventListener('change', (e) => {
-    if (!e.target.matches('[data-feedback]')) return;
+    if (!e.target.matches('[data-feedback], [data-pron]')) return;
     const { id } = e.target.closest('details').dataset;
     const h = loadList(KEYS.history).find((x) => x.id === id);
-    if (h && patchHistory(id, { feedback: e.target.value, ...mergeScores(h, parseScores(e.target.value)) })) toast('Đã lưu nhận xét');
+    if (!h) return;
+    const { value } = e.target;
+    const changes = e.target.matches('[data-pron]')
+      ? { pron: value, ...withPron({ band: h.band, criteria: h.criteria }, value) }
+      : { feedback: value, ...withPron(mergeScores(h, parseScores(value)), h.pron) };
+    if (patchHistory(id, changes)) toast('Đã lưu nhận xét');
   });
   $('historyList').addEventListener('toggle', (e) => { if (e.target.open) loadHistoryAudio(e.target); }, true);
 

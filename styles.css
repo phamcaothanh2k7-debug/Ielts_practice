@@ -210,7 +210,7 @@ mark { background: none; color: inherit; border-bottom: 2px solid var(--red); pa
 .sent:hover { background: var(--primary-soft); }
 .sent.on { background: var(--primary); color: var(--on-primary); }
 
-#promptBox { margin: 16px 0; }
+#promptBox, #geminiBox { margin: 16px 0; }
 pre { max-height: 340px; overflow: auto; margin: 0; padding: 14px; border-radius: 9px; background: var(--sunken); font: .8125rem/1.6 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
 .savebar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .savebar #saveState { margin-right: auto; }

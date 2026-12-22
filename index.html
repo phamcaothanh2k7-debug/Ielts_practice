@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="styles.css?v=5">
+  <link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body>
   <header class="top">
@@ -105,7 +105,7 @@
           <div class="actions center" id="recActions"></div>
           <div class="toggles" id="recToggles">
             <label class="field" id="recModeRow" hidden>Khi bấm nói
-              <select data-setting="recMode"><option value="text">Chép lời thành script (nên dùng)</option><option value="audio">Chỉ ghi âm để nghe lại</option><option value="both">Cả hai (nhiều điện thoại không chạy)</option></select>
+              <select data-setting="recMode"><option value="text">Chép lời thành script (nên dùng)</option><option value="audio">Chỉ ghi âm để nghe lại, chấm phát âm</option><option value="both">Cả hai (nhiều điện thoại không chạy)</option></select>
             </label>
             <label class="switch"><input type="checkbox" data-setting="autoStop">Tự động dừng ghi âm khi hết giờ</label>
             <label class="switch"><input type="checkbox" data-setting="beep">Tiếng bíp khi hết giờ</label>
@@ -220,7 +220,27 @@
           <div class="actions"><button type="button" class="btn primary" id="shadowBtn">Đọc toàn bài</button></div>
         </div>
 
-        <div class="card">
+        <div class="card" id="geminiCard" hidden>
+          <h2>Chấm phát âm bằng Gemini</h2>
+          <div id="geminiReady">
+            <p class="muted small">Claude chưa nhận file âm thanh, còn Gemini thì có. Bấm nút để tải file ghi âm và copy prompt, rồi mở Gemini, đính kèm file và dán prompt. File bạn đính kèm sẽ được gửi tới Google.</p>
+            <p class="notice" id="geminiNoScript" hidden>Bài này chưa có script. Gemini sẽ chép lại lời bạn nói; bạn copy phần đó vào ô script ở trên.</p>
+            <div class="actions">
+              <button type="button" class="btn primary" id="geminiBtn">Copy prompt và tải file ghi âm</button>
+              <button type="button" class="btn" id="geminiShare" hidden>Copy prompt và chia sẻ file</button>
+              <a class="btn" href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer">Mở Gemini</a>
+            </div>
+            <details id="geminiBox"><summary>Xem trước prompt</summary><pre id="geminiPrompt"></pre></details>
+          </div>
+          <div id="geminiNone" hidden>
+            <p class="muted small">Bài này không có file ghi âm nên chưa chấm phát âm được. Hãy nói lại với chế độ có ghi âm.</p>
+            <div class="actions"><button type="button" class="btn" id="geminiRecord">Nói lại, có ghi âm</button></div>
+          </div>
+          <label class="field after">Dán nhận xét từ Gemini để lưu cùng bài nói<textarea id="pron" rows="5"></textarea></label>
+          <p class="muted small">Điểm Pronunciation được tự đọc từ nhận xét này. Đây là điểm ước lượng, hãy nghe lại những chỗ Gemini chỉ ra.</p>
+        </div>
+
+        <div class="card" id="claudeCard">
           <h2>Nhờ Claude chấm chi tiết</h2>
           <p class="muted small">Sao chép prompt, dán vào Claude, rồi dán nhận xét về đây để lưu cùng bài nói. Không cần API key.</p>
           <div class="actions">
@@ -360,6 +380,7 @@
       <ul class="plain small muted">
         <li>Lịch sử, cài đặt và file ghi âm chỉ lưu trong trình duyệt này.</li>
         <li>Khi chép lời, trình duyệt có thể gửi giọng nói tới máy chủ của hãng (Chrome: Google, Edge: Microsoft).</li>
+        <li>File ghi âm chỉ tới Google khi bạn tự đính kèm vào Gemini.</li>
         <li>Script được gửi tới LanguageTool để kiểm tra ngữ pháp; từ bạn tra được gửi tới dictionaryapi.dev.</li>
       </ul>
     </div>
@@ -379,7 +400,7 @@
   <div id="toasts" role="status" aria-live="polite"></div>
   <noscript>Trang này cần bật JavaScript để hoạt động.</noscript>
   <!-- Khi sửa file .js hoặc .css, tăng số v để trình duyệt không dùng lẫn bản cũ -->
-  <script src="features.js?v=5"></script>
-  <script src="app.js?v=5"></script>
+  <script src="features.js?v=6"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>

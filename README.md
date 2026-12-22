@@ -15,7 +15,7 @@ Trên điện thoại, trang mặc định chỉ chép lời, vì nhiều máy k
 1. **Chọn câu hỏi:** 186 câu cho Part 1, 2 (44 cue card), 3. Tìm theo từ khóa, lọc theo chủ đề, tự thêm câu hỏi; chọn ngẫu nhiên ưu tiên câu chưa luyện.
 2. **Thu âm:** đồng hồ theo từng Part, chép lời trực tiếp, ô ghi chú cho Part 2, nghe đọc câu hỏi và ẩn chữ để luyện nghe.
 3. **Sửa script:** so với bản máy nghe được, xem số từ, tốc độ nói (WPM) và từ đệm. Bản nháp tự lưu.
-4. **Phân tích:** từ máy nghe sai, chỗ ngập ngừng đo từ file ghi âm, IPA và giọng mẫu, mẹo phát âm cho người Việt, kiểm tra ngữ pháp, shadowing, prompt để nhờ Claude chấm.
+4. **Phân tích:** từ máy nghe sai, chỗ ngập ngừng đo từ file ghi âm, IPA và giọng mẫu, mẹo phát âm cho người Việt, kiểm tra ngữ pháp, shadowing, prompt để nhờ Claude chấm; tải file ghi âm (WAV) kèm prompt để nhờ Gemini chấm phát âm.
 
 **Các phần khác**
 
