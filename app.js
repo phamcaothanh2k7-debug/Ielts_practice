@@ -125,6 +125,7 @@ function load(key, fallback) {
 function store(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
+    dataChanged(key);
     return true;
   } catch {
     toast('Không lưu được: bộ nhớ trình duyệt đã đầy hoặc bị chặn. Hãy xuất báo cáo rồi xóa bớt bài cũ.', 7000);
@@ -1940,6 +1941,7 @@ function bind() {
       store(KEYS.history, loadList(KEYS.history).filter((x) => x.id !== id));
       audioDb.remove(id);
       forgetSource(id);
+      noteDeleted(id);
       if (S.id === id) S.deleted = true;
       renderHistory();
     }
@@ -1971,6 +1973,7 @@ function blockedByRecording() {
 async function init() {
   bind();
   bindFeatures();
+  bindSync();
   syncSettings();
   window.addEventListener('pagehide', flushPersist);
   document.addEventListener('visibilitychange', () => { if (document.hidden) flushPersist(); });
@@ -1984,5 +1987,6 @@ async function init() {
   go(1, false);
   cleanHistory();
   audioDb.prune();
+  resumeAccount();
 }
 init();

@@ -23,6 +23,8 @@ Nên dùng Chrome hoặc Edge để có bản chép lời tự động.
 - **Lịch sử:** nghe lại, so sánh lần đầu với lần mới nhất, ghim ⭐, xuất `.md`, sao lưu và khôi phục bằng `.json`. Mặc định không tự xóa bài cũ.
 - **Cài như ứng dụng:** mở được khi mất mạng. Kiểm tra ngữ pháp, chép lời và tra từ mới vẫn cần mạng.
 
+- **Tài khoản (không bắt buộc):** đăng nhập bằng Google để dùng chung lịch sử, sổ từ và điểm trên nhiều máy. Chỉ có khi đã [bật đăng nhập](#bật-đăng-nhập-bằng-google).
+
 ## Đưa lên GitHub Pages
 
 1. Tạo repository mới (Public) trên GitHub.
@@ -41,6 +43,21 @@ python -m http.server 8000
 ```
 
 Sau đó mở `http://localhost:8000`. Mở trực tiếp `index.html` vẫn được, nhưng khi đó ứng dụng chỉ dùng bộ câu hỏi rút gọn có sẵn trong code.
+
+## Bật đăng nhập bằng Google
+
+Phần này không bắt buộc. Khi `firebase-config.js` còn là `null`, nút Đăng nhập không hiện. Gói miễn phí (Spark) của Firebase là đủ và không cần thẻ.
+
+1. **Tạo dự án:** vào [console.firebase.google.com](https://console.firebase.google.com), tạo dự án mới. Có thể tắt Google Analytics.
+2. **Bật Google:** mở **Authentication → Get started → Sign-in method → Google**, bật **Enable**, chọn email hỗ trợ rồi **Save**. Người đăng nhập có thể thấy email hỗ trợ này, nên hãy dùng email bạn không ngại công khai.
+3. **Cho phép tên miền:** ở **Authentication → Settings → Authorized domains**, thêm `<tên-github>.github.io` (không có `https://` và tên repo).
+4. **Tạo cơ sở dữ liệu:** mở **Firestore Database → Create database**, chọn vị trí gần người dùng (ví dụ `asia-southeast1`), chọn **production mode**.
+5. **Dán quy tắc bảo mật:** ở tab **Rules** của Firestore, thay toàn bộ bằng nội dung file `firestore.rules` rồi bấm **Publish**, đợi 1–2 phút để có hiệu lực. Thiếu bước này thì không đồng bộ được. Không dùng quy tắc của "test mode", vì ai cũng đọc được dữ liệu.
+6. **Lấy cấu hình:** ở **Project settings → General → Your apps**, bấm biểu tượng `</>`, đặt tên ứng dụng, không cần chọn Firebase Hosting. Chép đoạn `const firebaseConfig = { ... };` và dán thay dòng `const firebaseConfig = null;` trong `firebase-config.js`.
+
+Đoạn cấu hình có `apiKey` nhưng không phải mật khẩu; quyền truy cập do `firestore.rules` quyết định. GitHub có thể gửi cảnh báo vì thấy khóa này trong repo công khai. Tuyệt đối không đưa file "service account" (`.json` có `private_key`) lên GitHub.
+
+Khi hai máy cùng sửa một bài, mỗi phần (script, nhận xét, điểm, ghi chú) được gộp riêng; nếu cùng sửa một phần, bản của máy đồng bộ sau được giữ.
 
 ## Cập nhật tài liệu trong `data/`
 
@@ -84,7 +101,8 @@ Trong JSON, dấu `\` phải viết thành `\\`.
 
 ## Dữ liệu được gửi đi đâu
 
-- Lịch sử, cài đặt và câu hỏi tự thêm chỉ lưu trong trình duyệt (`localStorage`); file ghi âm lưu trong IndexedDB. Xóa dữ liệu trình duyệt sẽ mất hết, nên hãy sao lưu định kỳ. Bản sao lưu không gồm file ghi âm.
+- Nếu đăng nhập, script, nhận xét, điểm, sổ từ, câu hỏi tự thêm và cài đặt được lưu thêm trên Firebase, cùng tên, email và ảnh đại diện Google. File ghi âm không được gửi. Người quản lý dự án Firebase có thể xem dữ liệu này. Bấm **Tài khoản → Xóa tài khoản** để xóa hết.
+- Lịch sử, cài đặt và câu hỏi tự thêm lưu trong trình duyệt (`localStorage`); file ghi âm lưu trong IndexedDB. Xóa dữ liệu trình duyệt sẽ mất hết, nên hãy sao lưu định kỳ. Bản sao lưu không gồm file ghi âm.
 - Script được gửi tới LanguageTool để kiểm tra ngữ pháp; từ bạn bấm vào được gửi tới dictionaryapi.dev.
 - Tính năng chép lời của Chrome/Edge có thể gửi âm thanh tới dịch vụ nhận diện của trình duyệt đó.
 - Phông chữ được tải từ Google Fonts.

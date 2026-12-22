@@ -822,6 +822,23 @@ function cleanRecord(h) {
   };
 }
 
+const strings = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []);
+function cleanCustom(q) {
+  if (!text(q.id) || !text(q.text) || ![1, 2, 3].includes(q.part)) return null;
+  return { id: text(q.id, 80), part: q.part, topic: text(q.topic, 200) || 'Của tôi', text: text(q.text, 2000), ...(q.part === 2 ? { points: strings(q.points), explain: text(q.explain, 2000) } : {}) };
+}
+function cleanWord(w) {
+  if (!text(w.word)) return null;
+  return {
+    word: text(w.word, 100), heard: text(w.heard, 200), src: strings(w.src), box: Math.min(REVIEW_DAYS.length - 1, Math.floor(num(w.box))),
+    due: /^\d{4}-\d\d-\d\d$/.test(w.due) ? w.due : dayKey(), last: text(w.last, 20), ignored: w.ignored === true
+  };
+}
+function cleanExam(e) {
+  if (!text(e.id) || isNaN(Date.parse(e.at))) return null;
+  return { id: text(e.id, 80), at: e.at, feedback: text(e.feedback), band: cleanBand(e.band ?? ''), criteria: cleanCriteria(e.criteria) };
+}
+
 async function importBackup(file) {
   let json;
   try { json = JSON.parse(await file.text()); } catch { toast('File này không phải JSON hợp lệ.'); return; }
@@ -834,13 +851,9 @@ async function importBackup(file) {
     return { all: [...mine, ...added], added: added.length };
   };
   const history = merge(KEYS.history, arr(json.history).map(cleanRecord).filter(Boolean), 'id');
-  const custom = merge(KEYS.custom, arr(json.customQuestions).filter((q) => text(q.id) && text(q.text) && [1, 2, 3].includes(q.part))
-    .map((q) => ({ id: text(q.id, 80), part: q.part, topic: text(q.topic, 200) || 'Của tôi', text: text(q.text, 2000), ...(q.part === 2 ? { points: Array.isArray(q.points) ? q.points.filter((p) => typeof p === 'string') : [], explain: text(q.explain, 2000) } : {}) })), 'id');
-  const book = merge(KEYS.words, arr(json.words).filter((w) => text(w.word)).map((w) => ({
-    word: text(w.word, 100), heard: text(w.heard, 200), src: Array.isArray(w.src) ? w.src.filter((s) => typeof s === 'string') : [], box: Math.min(REVIEW_DAYS.length - 1, Math.floor(num(w.box))),
-    due: /^\d{4}-\d\d-\d\d$/.test(w.due) ? w.due : dayKey(), last: text(w.last, 20), ignored: w.ignored === true
-  })), 'word');
-  const exams = merge(KEYS.exams, arr(json.exams).filter((e) => text(e.id) && !isNaN(Date.parse(e.at))).map((e) => ({ id: text(e.id, 80), at: e.at, feedback: text(e.feedback), band: cleanBand(e.band ?? ''), criteria: cleanCriteria(e.criteria) })), 'id');
+  const custom = merge(KEYS.custom, arr(json.customQuestions).map(cleanCustom).filter(Boolean), 'id');
+  const book = merge(KEYS.words, arr(json.words).map(cleanWord).filter(Boolean), 'word');
+  const exams = merge(KEYS.exams, arr(json.exams).map(cleanExam).filter(Boolean), 'id');
   let changes = settingsFrom(json.settings);
   if (changes.length && !confirm('Dùng luôn cài đặt trong bản sao lưu (giọng, thời gian, thời hạn lưu…)? Bấm Hủy để giữ cài đặt của máy này.')) changes = [];
   const keepDays = Number((changes.find(([path]) => path === 'retention') || [0, settings.retention])[1]);
