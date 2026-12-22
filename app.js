@@ -150,6 +150,16 @@ if (savedSettings.version !== 2) {
   if (savedSettings.retention === 30) settings.retention = 0;
 }
 
+/* Điện thoại thường chỉ cho một chức năng dùng micro: ghi âm thì phần chép lời không nghe được gì.
+   Vì vậy trên điện thoại mặc định là chỉ chép lời; người dùng vẫn đổi được ở bước Thu âm. */
+const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (/macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const ANDROID = /android/i.test(navigator.userAgent);
+const PHONE = IOS || ANDROID;
+if (PHONE && !savedSettings.phoneMic) {
+  settings.phoneMic = true;
+  if (settings.recMode === 'both') settings.recMode = 'text';
+}
+
 const getSetting = (path) => path.split('.').reduce((o, k) => o[k], settings);
 function setSetting(path, value) {
   const parts = path.split('.');
@@ -526,6 +536,11 @@ function resetSession(q) {
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const rec = { media: null, stream: null, chunks: [], sr: null, live: [], interim: '', startedAt: 0, endsAt: 0, ticker: 0, beeped: false, token: 0, srStopped: true };
 let audioCtx = null;
+/* Cách dùng micro thực tế: trình duyệt không chép lời được thì luôn ghi âm. */
+const micMode = () => (SR ? settings.recMode : 'audio');
+const SPEECH_HINT = IOS ? 'Trên iPhone, iPad: hãy mở trang bằng Safari (không mở trong Zalo, Facebook) và bật Đọc chính tả trong Cài đặt của máy, mục Bàn phím.'
+  : ANDROID ? 'Hãy mở trang bằng ứng dụng Chrome, không mở trong Zalo hay Facebook.'
+    : 'Hãy dùng Chrome hoặc Edge.';
 
 function notice(html) {
   $('recNotice').hidden = !html;
@@ -588,7 +603,7 @@ function renderRecorder() {
   const p = S.phase;
   const part2 = S.question.part === 2;
   const btn = (act, text, cls = '') => `<button type="button" class="btn ${cls}" data-act="${act}">${text}</button>`;
-  const start = settings.recMode === 'text' ? 'Bắt đầu nói' : 'Bắt đầu ghi âm';
+  const start = micMode() === 'text' ? 'Bắt đầu nói' : 'Bắt đầu ghi âm';
   const busy = '<button type="button" class="btn" disabled>Đang xử lý…</button>';
   $('recActions').innerHTML = mock.active
     ? (p === 'idle' ? btn('rec', 'Trả lời câu này', 'primary') + btn('skip', 'Bỏ qua câu này')
@@ -599,9 +614,10 @@ function renderRecorder() {
       : p === 'prep' ? btn('rec', 'Nói luôn', 'primary') + btn('cancel', 'Hủy')
         : p === 'ready' ? btn('rec', start, 'primary') + btn('cancel', 'Hủy')
           : p === 'rec' ? btn('stop', 'Dừng', 'stop')
-            : p === 'done' ? btn('edit', 'Tiếp tục: sửa script', 'primary') + btn('redo', 'Ghi âm lại') : busy;
+            : p === 'done' ? btn('edit', 'Tiếp tục: sửa script', 'primary') + btn('redo', S.blob ? 'Ghi âm lại' : 'Nói lại') : busy;
   $('autoRecordRow').hidden = !part2;
-  $('recToggles').hidden = mock.active;
+  $('recToggles').hidden = mock.active || !['idle', 'prep', 'ready'].includes(p);
+  $('recModeRow').hidden = !PHONE || !SR;
   $('notesCard').hidden = !part2;
   if ($('notes').value !== S.notes) $('notes').value = S.notes;
   renderStrip();
@@ -627,12 +643,20 @@ const segmentHtml = (list) => list.map((s) => (s.conf > 0 && s.conf < 0.75 ? `<s
 
 function renderLive() {
   const listening = S.phase === 'rec' || S.phase === 'stopping';
+  // Nói xong thì khung này thành ô sửa được ngay.
+  const editing = S.phase === 'done' && !mock.active;
+  $('live').hidden = $('livePrivacy').hidden = editing;
+  $('liveEditBox').hidden = !editing;
+  $('liveTitle').textContent = editing ? 'Script của bạn' : 'Bản chép lời trực tiếp';
+  if (editing) {
+    if ($('liveEdit').value !== S.edited) $('liveEdit').value = S.edited;
+    return;
+  }
   const list = listening ? [...S.segments, ...rec.live] : S.segments;
   const interim = listening && rec.interim ? ` <span class="interim">${esc(rec.interim)}</span>` : '';
   let empty = 'Lời bạn nói sẽ hiện ở đây.';
-  if (!SR) empty = 'Trình duyệt này không hỗ trợ chép lời tự động. Hãy dùng Chrome hoặc Edge, hoặc ghi âm rồi tự gõ script ở bước 3.';
-  else if (settings.recMode === 'audio') empty = 'Đang chọn chế độ chỉ ghi âm. Bạn sẽ tự gõ script ở bước 3.';
-  else if (S.phase === 'done') empty = 'Máy không nghe được từ nào. Bạn vẫn có thể tự gõ script ở bước 3.';
+  if (!SR) empty = `Trình duyệt này không hỗ trợ chép lời tự động. ${SPEECH_HINT} Bạn cũng có thể ghi âm rồi tự gõ script.`;
+  else if (micMode() === 'audio') empty = 'Đang chọn chế độ chỉ ghi âm. Bạn sẽ tự gõ script sau khi nói.';
   else if (S.phase === 'rec') empty = 'Đang nghe…';
   $('live').innerHTML = list.length || interim ? segmentHtml(list) + interim : `<span class="placeholder">${empty}</span>`;
 }
@@ -660,7 +684,7 @@ async function startPrep() {
   S.phase = 'starting';
   renderRecorder();
   // Xin quyền micro trước để không mất giây nào khi tự chuyển sang ghi âm.
-  if (opt('autoRecord') && settings.recMode !== 'text') {
+  if (opt('autoRecord') && micMode() !== 'text') {
     try { closeStream(await openMic()); } catch (err) {
       if (token !== rec.token) return;
       S.phase = 'idle';
@@ -702,17 +726,11 @@ async function startRecording() {
   stopSpeaking();
   $('player').pause();
   const token = ++rec.token;
-  const wantText = settings.recMode !== 'audio' && Boolean(SR);
-  const wantAudio = settings.recMode !== 'text';
-  if (!wantAudio && !SR) {
-    S.phase = 'idle';
-    notice('Trình duyệt này không hỗ trợ chép lời. Hãy đổi chế độ ghi trong Cài đặt hoặc dùng Chrome/Edge.');
-    renderRecorder();
-    return;
-  }
+  const wantText = micMode() !== 'audio';
+  const wantAudio = micMode() !== 'text';
   S.phase = 'starting';
   renderRecorder();
-  notice(SR ? '' : 'Trình duyệt này không hỗ trợ chép lời tự động, nên chỉ ghi âm. Để có bản chép lời, hãy dùng Chrome hoặc Edge.');
+  notice(SR ? '' : `Trình duyệt này không hỗ trợ chép lời tự động, nên chỉ ghi âm. ${SPEECH_HINT}`);
 
   rec.media = null;
   rec.chunks = [];
@@ -745,11 +763,10 @@ async function startRecording() {
   rec.beeped = false;
   rec.startedAt = performance.now();
   S.phase = 'rec';
-  if (wantText) startRecognition(token);
   renderRecorder();
   const tick = () => {
     const left = S.limit - (performance.now() - rec.startedAt) / 1000;
-    drawClock(left < 0 ? 'Đã quá giờ' : settings.recMode === 'text' ? 'Đang nghe' : 'Đang ghi âm', S.limit, left, true);
+    drawClock(left < 0 ? 'Đã quá giờ' : !rec.media ? 'Đang nghe' : 'Đang ghi âm', S.limit, left, true);
     if (left <= 0 && !rec.beeped) {
       rec.beeped = true;
       beep(2);
@@ -758,10 +775,25 @@ async function startRecording() {
   };
   tick();
   rec.ticker = setInterval(tick, 200);
+  if (wantText) startRecognition(token);
+}
+
+/* Chép lời hỏng giữa chừng. Đang ghi âm thì cứ ghi tiếp; chỉ chép lời thì dừng lại và chỉ cách khác. */
+function recognitionFailed(message) {
+  rec.srStopped = true;
+  if (rec.media) { notice(`${esc(message)} File ghi âm vẫn đang được lưu.`); return; }
+  const text = `<p>${esc(message)}</p><div class="actions"><button type="button" class="btn sm" data-mic="audio">Chuyển sang ghi âm</button></div>`;
+  if (S.segments.length || rec.live.length || rec.interim) { stopRecording(); notice(text); return; }
+  abortRecording();
+  S.phase = 'idle';
+  notice(text);
+  renderRecorder();
+  $('recNotice').scrollIntoView({ block: 'center' }); // trên điện thoại, thông báo nằm dưới mép màn hình
 }
 
 function startRecognition(token) {
   let quickEnds = 0;
+  let heardStart = false;
   rec.srStopped = false;
   const run = () => {
     const sr = new SR();
@@ -770,6 +802,11 @@ function startRecognition(token) {
     sr.lang = settings.accent;
     sr.continuous = true;
     sr.interimResults = true;
+    sr.onstart = () => {
+      // Chỉ chép lời: đồng hồ chạy từ lúc máy bắt đầu nghe, không tính thời gian hỏi quyền micro.
+      if (token === rec.token && !heardStart && !rec.media && S.phase === 'rec') rec.startedAt = performance.now();
+      heardStart = true;
+    };
     sr.onresult = (e) => {
       if (token !== rec.token || rec.sr !== sr) return;
       const finals = [];
@@ -780,8 +817,7 @@ function startRecognition(token) {
         if (!e.results[i].isFinal) { interim += ` ${text}`; continue; }
         const conf = e.results[i][0].confidence || 0;
         const prev = finals[finals.length - 1];
-        // Chrome trên Android gửi lại cả câu dài dần: thay đoạn trước thay vì nối thêm.
-        if (prev && /android/i.test(navigator.userAgent) && text.toLowerCase().startsWith(prev.text.toLowerCase())) finals.pop();
+        if (prev && ANDROID && isRevision(prev, text)) finals.pop();
         finals.push({ text, conf });
       }
       rec.live = finals;
@@ -790,15 +826,14 @@ function startRecognition(token) {
     };
     sr.onerror = (e) => {
       if (token !== rec.token || e.error === 'no-speech' || e.error === 'aborted') return;
-      rec.srStopped = true;
       const map = {
         'not-allowed': 'Trình duyệt chặn nhận diện giọng nói. Hãy cho phép Micro rồi ghi âm lại.',
-        'service-not-allowed': 'Trình duyệt này không cho phép dịch vụ nhận diện giọng nói. Hãy dùng Chrome hoặc Edge.',
-        network: 'Không kết nối được dịch vụ nhận diện giọng nói. Hãy kiểm tra mạng, hoặc dùng Chrome/Edge.',
-        'audio-capture': 'Nhận diện giọng nói không dùng được micro cùng lúc với ghi âm. Hãy chọn "Chỉ chép lời" hoặc "Chỉ ghi âm" trong Cài đặt.',
+        'service-not-allowed': `Trình duyệt này không cho phép chép lời. ${SPEECH_HINT}`,
+        network: 'Không kết nối được dịch vụ nhận diện giọng nói. Hãy kiểm tra mạng rồi thử lại.',
+        'audio-capture': 'Nhận diện giọng nói không dùng được micro cùng lúc với ghi âm. Hãy chọn "Chỉ chép lời" trong Cài đặt, hoặc đóng ứng dụng khác đang dùng micro.',
         'language-not-supported': 'Trình duyệt không hỗ trợ nhận diện giọng Anh đã chọn.'
       };
-      notice(`${esc(map[e.error] || `Nhận diện giọng nói gặp lỗi (${e.error}).`)}${rec.media ? ' File ghi âm vẫn đang được lưu.' : ''}`);
+      recognitionFailed(map[e.error] || `Nhận diện giọng nói gặp lỗi (${e.error}).`);
     };
     sr.onend = () => {
       if (token !== rec.token || rec.sr !== sr) return;
@@ -808,14 +843,22 @@ function startRecognition(token) {
         // Dịch vụ tự ngắt sau một lúc im lặng: nối lại để chép tiếp.
         setTimeout(() => { if (token === rec.token && S.phase === 'rec') run(); }, 150);
       } else {
-        if (S.phase === 'rec' && quickEnds >= 5) notice('Nhận diện giọng nói liên tục bị ngắt nên đã tạm dừng. Bạn có thể tự gõ script ở bước 3.');
         rec.sr = null;
+        if (S.phase === 'rec' && !rec.srStopped) recognitionFailed(`Phần chép lời liên tục bị ngắt nên đã dừng. ${SPEECH_HINT}`);
       }
       renderLive();
     };
-    try { sr.start(); } catch (err) { console.warn('SpeechRecognition:', err); rec.sr = null; }
+    try { sr.start(); } catch (err) { console.warn('SpeechRecognition:', err); rec.sr = null; recognitionFailed(`Không bật được phần chép lời. ${SPEECH_HINT}`); }
   };
   run();
+}
+
+/* Chrome trên Android gửi lại cả câu dài dần (đoạn tạm có độ chắc chắn 0): thay đoạn trước thay vì nối thêm. */
+function isRevision(prev, text) {
+  const a = prev.text.toLowerCase();
+  const b = text.toLowerCase();
+  if (b.startsWith(a)) return true;
+  return !prev.conf && b.length >= a.length * 0.7 && a.split(' ')[0] === b.split(' ')[0];
 }
 
 function flushLive() {
@@ -865,6 +908,11 @@ async function stopRecording() {
   S.phase = 'done';
   const session = S;
   if (mock.active) { mockAnswered(session); return; }
+  if (!S.raw && SR && micMode() !== 'audio' && $('recNotice').hidden) {
+    notice(S.blob
+      ? '<p>Máy không chép được lời nào. Có thể thiết bị chỉ cho một chức năng dùng micro. Bạn có thể tự gõ script bên dưới, hoặc nói lại ở chế độ chỉ chép lời.</p><div class="actions"><button type="button" class="btn sm" data-mic="text">Nói lại, chỉ chép lời</button></div>'
+      : `<p>Máy không nghe được lời nào. Hãy kiểm tra quyền dùng micro và nói gần máy hơn. ${esc(SPEECH_HINT)} Bạn có thể tự gõ script bên dưới, hoặc ghi âm để nghe lại.</p><div class="actions"><button type="button" class="btn sm" data-mic="audio">Chuyển sang ghi âm</button></div>`);
+  }
   renderRecorder();
   persist();
   storeAudio(session);
@@ -1847,6 +1895,16 @@ function bind() {
     if (act === 'redo') redo();
     if (act === 'edit' || act === 'type') go(3);
   });
+  $('recNotice').addEventListener('click', (e) => {
+    const mode = e.target.dataset.mic;
+    if (!mode) return;
+    if (S.phase === 'done') { redo(); if (S.phase !== 'idle') return; }
+    setSetting('recMode', mode);
+    syncSettings();
+    notice('');
+    renderRecorder();
+    toast(mode === 'audio' ? 'Đã chuyển sang ghi âm. Bấm nút để nói lại.' : 'Đã chuyển sang chỉ chép lời. Bấm nút để nói lại.');
+  });
   $('strip2').addEventListener('click', (e) => {
     const b = e.target.closest('[data-q]');
     if (!b) return;
@@ -1869,7 +1927,8 @@ function bind() {
   });
 
   /* Bước 3 */
-  $('edited').addEventListener('input', (e) => { S.edited = e.target.value; S.at = S.at || new Date().toISOString(); renderStats(); renderSteps(); persistSoon(); });
+  ['edited', 'liveEdit'].forEach((id) => $(id).addEventListener('input', (e) => { S.edited = e.target.value; S.at = S.at || new Date().toISOString(); renderStats(); renderSteps(); persistSoon(); }));
+  $$('[data-phone]').forEach((el) => { el.hidden = !PHONE; });
   $('analyzeBtn').addEventListener('click', () => go(4));
 
   /* Bước 4 */

@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
   <header class="top">
@@ -104,6 +104,9 @@
           <div class="bar-legend"><span id="barLeft">0:00</span><span id="barMarkLabel" hidden>Tối thiểu nên đạt 1:30</span><span id="barRight"></span></div>
           <div class="actions center" id="recActions"></div>
           <div class="toggles" id="recToggles">
+            <label class="field" id="recModeRow" hidden>Khi bấm nói
+              <select data-setting="recMode"><option value="text">Chép lời thành script (nên dùng)</option><option value="audio">Chỉ ghi âm để nghe lại</option><option value="both">Cả hai (nhiều điện thoại không chạy)</option></select>
+            </label>
             <label class="switch"><input type="checkbox" data-setting="autoStop">Tự động dừng ghi âm khi hết giờ</label>
             <label class="switch"><input type="checkbox" data-setting="beep">Tiếng bíp khi hết giờ</label>
             <label class="switch" id="autoRecordRow"><input type="checkbox" data-setting="autoRecord">Tự ghi âm khi hết giờ chuẩn bị</label>
@@ -127,9 +130,14 @@
           <p class="muted small">File ghi âm được lưu trong trình duyệt này để nghe lại ở Lịch sử (có thể tắt trong Cài đặt). Hãy tải về nếu muốn giữ chắc chắn.</p>
         </div>
         <div class="card">
-          <h2>Bản chép lời trực tiếp</h2>
+          <h2 id="liveTitle">Bản chép lời trực tiếp</h2>
           <div class="transcript" id="live"></div>
-          <p class="muted small after">Khi chép lời, Chrome và Edge có thể gửi giọng nói của bạn tới máy chủ của họ để nhận diện. Nếu không muốn, hãy chọn "Chỉ ghi âm" trong Cài đặt.</p>
+          <div id="liveEditBox" hidden>
+            <textarea id="liveEdit" rows="7" lang="en" spellcheck="false" aria-labelledby="liveTitle" placeholder="Chạm vào đây để gõ những gì bạn đã nói"></textarea>
+            <p class="muted small after">Sửa được ngay tại đây hoặc ở bước Sửa script.</p>
+            <p class="muted small" data-phone hidden>Mẹo: chạm vào ô rồi bấm micro trên bàn phím (chọn tiếng Anh) để đọc thay vì gõ.</p>
+          </div>
+          <p class="muted small after" id="livePrivacy">Khi chép lời, Chrome và Edge có thể gửi giọng nói của bạn tới máy chủ của họ để nhận diện. Nếu không muốn, hãy chọn "Chỉ ghi âm" trong Cài đặt.</p>
         </div>
       </section>
 
@@ -147,6 +155,7 @@
             <h2><label for="edited">Những gì bạn thực sự đã nói</label></h2>
             <p class="muted small">Sửa chỗ máy nghe nhầm và thêm lại um, uh. Giữ nguyên lỗi ngữ pháp của bạn; bước sau sẽ sửa.</p>
             <textarea id="edited" rows="12" lang="en" spellcheck="false" placeholder="Nghe lại rồi gõ hoặc sửa bài nói tại đây"></textarea>
+            <p class="muted small" data-phone hidden>Mẹo: chạm vào ô rồi bấm micro trên bàn phím (chọn tiếng Anh) để đọc thay vì gõ.</p>
           </div>
         </div>
         <dl class="stats" id="stats"></dl>
@@ -339,7 +348,7 @@
       <label class="field">Khi bấm ghi âm
         <select data-setting="recMode"><option value="both">Ghi âm và chép lời</option><option value="audio">Chỉ ghi âm</option><option value="text">Chỉ chép lời</option></select>
       </label>
-      <p class="muted small">Một số điện thoại Android không cho hai chức năng dùng micro cùng lúc. Nếu bản chép lời hoặc file ghi âm bị trống, hãy chọn một trong hai.</p>
+      <p class="muted small">Nhiều điện thoại không cho hai chức năng dùng micro cùng lúc, nên trên điện thoại mặc định là chỉ chép lời. Nếu bản chép lời hoặc file ghi âm bị trống, hãy chọn một trong hai.</p>
       <label class="switch"><input type="checkbox" data-setting="keepAudio">Lưu file ghi âm trong trình duyệt để nghe lại</label>
       <h3>Lịch sử</h3>
       <label class="field">Tự động xóa bài luyện cũ hơn
@@ -370,7 +379,7 @@
   <div id="toasts" role="status" aria-live="polite"></div>
   <noscript>Trang này cần bật JavaScript để hoạt động.</noscript>
   <!-- Khi sửa file .js hoặc .css, tăng số v để trình duyệt không dùng lẫn bản cũ -->
-  <script src="features.js?v=4"></script>
-  <script src="app.js?v=4"></script>
+  <script src="features.js?v=5"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>

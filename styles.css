@@ -176,7 +176,7 @@ audio { display: block; width: 100%; margin-top: 12px; }
 .transcript .placeholder, .transcript .interim { color: var(--muted); }
 .unsure { text-decoration: underline dotted var(--amber) 2px; text-underline-offset: 4px; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.two textarea { margin-top: 12px; font-size: 1.0625rem; }
+.two textarea, #liveEdit { margin-top: 12px; font-size: 1.0625rem; }
 
 .stats { display: grid; grid-template-columns: repeat(5, 1fr); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
 .stats div { padding: 13px 16px; }

@@ -4,7 +4,9 @@ Trang web luyện IELTS Speaking miễn phí, giao diện tiếng Việt. Trang 
 
 **Dùng thử:** https://phamcaothanh2k7-debug.github.io/Ielts_practice/
 
-Nên dùng Chrome hoặc Edge để có bản chép lời tự động.
+Nên dùng Chrome hoặc Edge để có bản chép lời tự động (iPhone: Safari, có bật Đọc chính tả). Đừng mở trong Zalo hay Facebook.
+
+Trên điện thoại, trang mặc định chỉ chép lời, vì nhiều máy không cho ghi âm và chép lời cùng lúc. Có thể đổi ngay ở bước Thu âm.
 
 ## Tính năng
 

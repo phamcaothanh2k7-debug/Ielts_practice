@@ -322,7 +322,7 @@ async function runMock(state) {
   if ($('examView').hidden) showView('exam');
   unlockAudio();
   $('examNotice').hidden = true;
-  if (settings.recMode !== 'text') {
+  if (micMode() !== 'text') {
     $('examStart').disabled = true;
     try { closeStream(await openMic()); } catch (err) {
       $('examNotice').hidden = false;
@@ -795,6 +795,7 @@ function settingsFrom(saved) {
   const out = [];
   if (!saved || typeof saved !== 'object') return out;
   for (const path of new Set($$('[data-setting]').map((el) => el.dataset.setting))) {
+    if (path === 'recMode') continue; // tùy từng máy: điện thoại và máy tính dùng micro khác nhau
     const el = document.querySelector(`[data-setting="${path}"]`);
     const v = path.split('.').reduce((o, k) => (o && typeof o === 'object' ? o[k] : undefined), saved);
     const ok = el.type === 'checkbox' ? typeof v === 'boolean' : ['string', 'number'].includes(typeof v) && [...el.options].some((o) => o.value === String(v));
