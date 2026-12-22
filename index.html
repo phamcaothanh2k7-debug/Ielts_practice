@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.dictionaryapi.dev https://api.languagetool.org; media-src 'self' blob: https:; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="Luyện IELTS Speaking miễn phí: đồng hồ thi thật, thu âm, chép lời, kiểm tra phát âm và ngữ pháp.">
+  <title>Luyện IELTS Speaking</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2323448a'/%3E%3Cpath d='M8 13v6M12 9v14M16 12v8M20 7v18M24 13v6' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-row">
+      <button type="button" class="brand" id="homeBtn">Luyện IELTS Speaking</button>
+      <nav class="top-nav" aria-label="Menu">
+        <button type="button" class="btn quiet" id="historyBtn">Lịch sử <span id="historyCount" class="count"></span></button>
+        <button type="button" class="btn quiet" id="settingsBtn">Cài đặt</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div id="dataNotice" class="notice" hidden></div>
+
+    <div id="practiceView">
+      <nav aria-label="Các bước luyện tập">
+        <ol class="steps" id="steps">
+          <li><button type="button" data-step="1"><b>1</b><span>Chọn câu hỏi</span></button></li>
+          <li><button type="button" data-step="2"><b>2</b><span>Thu âm</span></button></li>
+          <li><button type="button" data-step="3"><b>3</b><span>Sửa script</span></button></li>
+          <li><button type="button" data-step="4"><b>4</b><span>Phân tích</span></button></li>
+        </ol>
+      </nav>
+
+      <!-- Bước 1 -->
+      <section class="step pick" id="step1" aria-labelledby="h1">
+        <h1 id="h1" class="step-title" tabindex="-1">Chọn câu hỏi</h1>
+        <div class="pick-list">
+          <div class="filters">
+            <div class="seg" id="partFilter" role="group" aria-label="Lọc theo Part">
+              <button type="button" data-part="0" aria-pressed="true">Tất cả</button>
+              <button type="button" data-part="1" aria-pressed="false">Part 1</button>
+              <button type="button" data-part="2" aria-pressed="false">Part 2</button>
+              <button type="button" data-part="3" aria-pressed="false">Part 3</button>
+              <button type="button" data-part="mine" aria-pressed="false">Của tôi</button>
+            </div>
+            <label class="field">Chủ đề<select id="topicFilter"></select></label>
+          </div>
+          <p class="muted small" id="listCount"></p>
+          <ul class="qlist" id="questionList"></ul>
+        </div>
+
+        <aside class="pick-side">
+          <div class="card" id="pickedCard"></div>
+          <details class="card" id="addBox">
+            <summary>Thêm câu hỏi của tôi</summary>
+            <form id="addForm" class="stack">
+              <div class="row">
+                <label class="field">Part
+                  <select id="addPart"><option value="1">Part 1</option><option value="2">Part 2</option><option value="3">Part 3</option></select>
+                </label>
+                <label class="field grow">Chủ đề<input id="addTopic" maxlength="60" placeholder="Ví dụ: Travel"></label>
+              </div>
+              <label class="field">Câu hỏi (tiếng Anh)<textarea id="addText" rows="2" maxlength="500" required></textarea></label>
+              <label class="field" id="addPointsField" hidden>Gợi ý trên cue card (mỗi dòng một ý)<textarea id="addPoints" rows="4" maxlength="1000"></textarea></label>
+              <button class="btn" type="submit">Thêm câu hỏi</button>
+            </form>
+          </details>
+        </aside>
+      </section>
+
+      <!-- Bước 2 -->
+      <section class="step" id="step2" aria-labelledby="h2" hidden>
+        <h1 id="h2" class="step-title" tabindex="-1">Thu âm</h1>
+        <div class="card question-strip" data-question></div>
+        <div class="card timer" id="timer" data-tone="idle">
+          <p class="timer-label" id="timerLabel"></p>
+          <p class="clock" id="clock" role="timer">00:00</p>
+          <div class="bar" id="bar"><i id="barFill"></i><u id="barMark" hidden></u></div>
+          <div class="bar-legend"><span id="barLeft">0:00</span><span id="barMarkLabel" hidden>Tối thiểu nên đạt 1:30</span><span id="barRight"></span></div>
+          <div class="actions center" id="recActions"></div>
+          <div class="toggles">
+            <label class="switch"><input type="checkbox" data-setting="autoStop">Tự động dừng ghi âm khi hết giờ</label>
+            <label class="switch"><input type="checkbox" data-setting="beep">Tiếng bíp khi hết giờ</label>
+            <label class="switch" id="autoRecordRow"><input type="checkbox" data-setting="autoRecord">Tự ghi âm khi hết giờ chuẩn bị</label>
+          </div>
+        </div>
+        <div id="recNotice" class="notice" role="status" hidden></div>
+        <div class="card" id="playerCard" hidden>
+          <h2>Nghe lại giọng của bạn</h2>
+          <audio id="player" controls preload="metadata"></audio>
+          <div class="actions">
+            <div class="seg" id="playRate" role="group" aria-label="Tốc độ phát">
+              <button type="button" data-rate="0.75" aria-pressed="false">0.75x</button>
+              <button type="button" data-rate="1" aria-pressed="true">1x</button>
+              <button type="button" data-rate="1.25" aria-pressed="false">1.25x</button>
+            </div>
+            <button type="button" class="btn" id="downloadAudio">Tải file ghi âm</button>
+          </div>
+          <p class="muted small">File ghi âm chỉ giữ tạm trong tab này. Hãy tải về nếu muốn lưu lâu dài.</p>
+        </div>
+        <div class="card">
+          <h2>Bản chép lời trực tiếp</h2>
+          <div class="transcript" id="live"></div>
+        </div>
+      </section>
+
+      <!-- Bước 3 -->
+      <section class="step" id="step3" aria-labelledby="h3" hidden>
+        <h1 id="h3" class="step-title" tabindex="-1">Sửa script</h1>
+        <div class="card question-strip" data-question></div>
+        <div class="two">
+          <div class="card">
+            <h2>Máy nghe được</h2>
+            <p class="muted small">Bản gốc, giữ nguyên để so sánh. Chỗ gạch chấm là máy nghe chưa chắc chắn.</p>
+            <div class="transcript" id="rawBox"></div>
+          </div>
+          <div class="card">
+            <h2><label for="edited">Những gì bạn thực sự đã nói</label></h2>
+            <p class="muted small">Sửa chỗ máy nghe nhầm và thêm lại um, uh. Giữ nguyên lỗi ngữ pháp của bạn; bước sau sẽ sửa.</p>
+            <textarea id="edited" rows="12" lang="en" spellcheck="false" placeholder="Nghe lại rồi gõ hoặc sửa bài nói tại đây"></textarea>
+          </div>
+        </div>
+        <dl class="stats" id="stats"></dl>
+        <p class="muted small" id="fillerDetail"></p>
+        <div class="actions end"><button type="button" class="btn primary" id="analyzeBtn">Phân tích bài nói</button></div>
+      </section>
+
+      <!-- Bước 4 -->
+      <section class="step" id="step4" aria-labelledby="h4" hidden>
+        <h1 id="h4" class="step-title" tabindex="-1">Phân tích</h1>
+        <div class="card question-strip" data-question></div>
+        <div class="savebar">
+          <span id="saveState" class="muted small" role="status"></span>
+          <button type="button" class="btn quiet" id="pinBtn" aria-pressed="false"></button>
+          <button type="button" class="btn quiet" id="copyScriptBtn">Sao chép script</button>
+          <button type="button" class="btn quiet" id="exportBtn">Xuất báo cáo .md</button>
+        </div>
+
+        <div class="card">
+          <h2>Phát âm</h2>
+          <div id="diffSummary"></div>
+          <div class="transcript words" id="diffText" lang="en"></div>
+          <ul class="legend" id="diffLegend">
+            <li><span class="w wrong">từ</span> máy nghe thành từ khác</li>
+            <li><span class="w missing">từ</span> máy không nghe thấy</li>
+            <li><span class="extra">từ</span> máy nghe thừa</li>
+            <li><span class="w low">từ</span> máy nghe chưa chắc</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h2>Ngữ pháp</h2>
+          <p class="muted small">Đoạn văn được gửi tới LanguageTool (miễn phí) để kiểm tra. Sửa ở đây tạo ra một bản đã sửa riêng, không làm thay đổi script bạn đã nói.</p>
+          <div id="grammarStatus" role="status"></div>
+          <div class="transcript" id="grammarText" lang="en" hidden></div>
+          <ul class="issues" id="issues"></ul>
+          <div class="actions">
+            <button type="button" class="btn" id="checkGrammar">Kiểm tra lại</button>
+            <button type="button" class="btn quiet" id="resetCorrected" hidden>Bỏ các chỗ đã sửa</button>
+            <label class="switch"><input type="checkbox" data-setting="skipPunctuation">Bỏ qua lỗi dấu câu, viết hoa</label>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Luyện shadowing</h2>
+          <p class="muted small">Nghe từng cụm rồi nói đuổi theo. Bấm vào một câu để đọc từ câu đó.</p>
+          <div class="row">
+            <label class="field">Bản đọc
+              <select id="shadowSource"><option value="corrected">Đã sửa ngữ pháp</option><option value="edited">Bản tôi đã nói</option></select>
+            </label>
+            <label class="field">Giọng<select data-setting="accent"><option value="en-US">Anh-Mỹ</option><option value="en-GB">Anh-Anh</option></select></label>
+            <label class="field">Tốc độ<select data-setting="ttsRate"><option value="0.75">0.75x</option><option value="0.9">0.9x</option><option value="1">1x</option><option value="1.1">1.1x</option></select></label>
+          </div>
+          <div class="transcript words" id="shadowText" lang="en"></div>
+          <div class="actions"><button type="button" class="btn primary" id="shadowBtn">Đọc toàn bài</button></div>
+        </div>
+
+        <div class="card">
+          <h2>Nhờ Claude chấm chi tiết</h2>
+          <p class="muted small">Sao chép prompt, dán vào Claude, rồi dán nhận xét về đây để lưu cùng bài nói. Không cần API key.</p>
+          <div class="actions">
+            <button type="button" class="btn primary" id="copyPrompt">Copy prompt gửi Claude Pro chấm chi tiết</button>
+            <a class="btn" href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Mở Claude</a>
+          </div>
+          <details id="promptBox"><summary>Xem trước prompt</summary><pre id="promptText"></pre></details>
+          <label class="field">Dán nhận xét từ Claude để lưu cùng bài nói<textarea id="feedback" rows="6"></textarea></label>
+        </div>
+
+        <div class="actions end">
+          <button type="button" class="btn" id="againBtn">Nói lại câu này</button>
+          <button type="button" class="btn primary" id="nextBtn">Chọn câu khác</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Lịch sử -->
+    <section id="historyView" hidden aria-labelledby="hh">
+      <div class="history-head">
+        <h1 id="hh" class="step-title" tabindex="-1">Lịch sử luyện tập</h1>
+        <button type="button" class="btn quiet" id="backBtn">Quay lại luyện tập</button>
+      </div>
+      <div class="row history-tools">
+        <label class="field">Tự động xóa bài cũ hơn
+          <select data-setting="retention"><option value="14">14 ngày</option><option value="30">30 ngày</option><option value="90">90 ngày</option><option value="0">Không tự xóa</option></select>
+        </label>
+        <button type="button" class="btn" id="exportAll">Xuất tất cả .md</button>
+      </div>
+      <p class="muted small">Bài đã ghim ⭐ không bị tự động xóa. File âm thanh không được lưu trong lịch sử.</p>
+      <div id="historyList" class="stack"></div>
+    </section>
+  </main>
+
+  <dialog id="settingsDialog" aria-labelledby="hs">
+    <div class="dialog-head"><h2 id="hs">Cài đặt</h2><button type="button" class="btn quiet" data-close>Đóng</button></div>
+    <div class="stack">
+      <h3>Thời gian</h3>
+      <div class="grid2">
+        <label class="field">Part 1<select data-setting="limits.1"><option value="30">30 giây</option><option value="45">45 giây</option><option value="60">60 giây</option></select></label>
+        <label class="field">Part 3<select data-setting="limits.3"><option value="45">45 giây</option><option value="60">60 giây</option><option value="90">90 giây</option></select></label>
+        <label class="field">Part 2, chuẩn bị<select data-setting="prep"><option value="30">30 giây</option><option value="60">1 phút</option><option value="90">1 phút 30</option></select></label>
+        <label class="field">Part 2, nói<select data-setting="limits.2"><option value="60">1 phút</option><option value="90">1 phút 30</option><option value="120">2 phút</option></select></label>
+      </div>
+      <label class="switch"><input type="checkbox" data-setting="autoStop">Tự động dừng ghi âm khi hết giờ</label>
+      <label class="switch"><input type="checkbox" data-setting="autoRecord">Tự ghi âm khi hết giờ chuẩn bị (Part 2)</label>
+      <label class="switch"><input type="checkbox" data-setting="beep">Tiếng bíp khi hết giờ</label>
+      <h3>Giọng và ghi âm</h3>
+      <label class="field">Giọng tiếng Anh (nhận diện, ngữ pháp, đọc mẫu)<select data-setting="accent"><option value="en-US">Anh-Mỹ (en-US)</option><option value="en-GB">Anh-Anh (en-GB)</option></select></label>
+      <label class="field">Khi bấm ghi âm
+        <select data-setting="recMode"><option value="both">Ghi âm và chép lời</option><option value="audio">Chỉ ghi âm</option><option value="text">Chỉ chép lời</option></select>
+      </label>
+      <p class="muted small">Một số điện thoại Android không cho hai chức năng dùng micro cùng lúc. Nếu bản chép lời hoặc file ghi âm bị trống, hãy chọn một trong hai.</p>
+      <h3>Lịch sử</h3>
+      <label class="field">Tự động xóa bài luyện cũ hơn
+        <select data-setting="retention"><option value="14">14 ngày</option><option value="30">30 ngày</option><option value="90">90 ngày</option><option value="0">Không tự xóa</option></select>
+      </label>
+      <p class="muted small">Câu hỏi tự thêm, cài đặt và bài đã ghim không bao giờ bị tự động xóa. Mọi thứ chỉ lưu trong trình duyệt này.</p>
+    </div>
+  </dialog>
+
+  <dialog id="wordDialog" aria-labelledby="wordTitle">
+    <div class="dialog-head"><h2 id="wordTitle" lang="en"></h2><button type="button" class="btn quiet" data-close>Đóng</button></div>
+    <div id="wordBody"></div>
+  </dialog>
+
+  <div id="toasts" role="status" aria-live="polite"></div>
+  <noscript>Trang này cần bật JavaScript để hoạt động.</noscript>
+  <script src="app.js"></script>
+</body>
+</html>

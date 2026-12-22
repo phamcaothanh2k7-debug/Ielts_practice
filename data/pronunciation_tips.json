@@ -1,0 +1,152 @@
+[
+  {
+    "id": "ed-id", "title": "Đuôi -ed đọc là /ɪd/", "ipa": "/ɪd/",
+    "pattern": "^.+[td]ed$", "exclude": ["united"],
+    "tip": "Sau âm /t/ hoặc /d/, đuôi -ed thành một âm tiết riêng. Đọc wan-tid, không nuốt mất phần cuối.",
+    "examples": [{ "word": "wanted", "ipa": "/ˈwɒntɪd/" }, { "word": "decided", "ipa": "/dɪˈsaɪdɪd/" }]
+  },
+  {
+    "id": "ed-t", "title": "Đuôi -ed đọc là /t/", "ipa": "/t/",
+    "pattern": "^.+(p|k|f|gh|ss|c|x|sh|ch)ed$", "exclude": ["naked", "wicked"],
+    "tip": "Sau âm vô thanh (/p, k, f, s, ʃ, tʃ/), -ed chỉ là âm /t/ bật nhẹ, không thêm âm tiết. Đọc nối với từ sau để dễ bật âm: worked_on.",
+    "examples": [{ "word": "worked", "ipa": "/wɜːkt/" }, { "word": "watched", "ipa": "/wɒtʃt/" }]
+  },
+  {
+    "id": "ed-d", "title": "Đuôi -ed đọc là /d/", "ipa": "/d/",
+    "pattern": "^.*[aeiouy].*([bgjlmnrvwzyuioe]|[^s]s)ed$",
+    "exclude": ["need", "indeed", "speed", "exceed", "succeed", "proceed", "agreed", "hundred", "laughed", "coughed", "increased", "decreased", "promised", "based", "used", "breed", "weed", "seed", "feed", "freed", "bleed"],
+    "tip": "Sau nguyên âm hoặc phụ âm hữu thanh, -ed là âm /d/ ngắn, không thêm âm tiết. Giữ rung cổ họng đến cuối từ rồi chạm lưỡi vào lợi trên.",
+    "examples": [{ "word": "played", "ipa": "/pleɪd/" }, { "word": "lived", "ipa": "/lɪvd/" }]
+  },
+  {
+    "id": "s-iz", "title": "Đuôi -s/-es đọc là /ɪz/", "ipa": "/ɪz/",
+    "pattern": "^.*[aeiouy].*(s|x|z|ch|sh|c|g)es$", "exclude": ["yes", "does", "goes"],
+    "tip": "Sau âm xì (/s, z, ʃ, tʃ, dʒ/), đuôi này là một âm tiết riêng: watch-iz, chang-iz.",
+    "examples": [{ "word": "watches", "ipa": "/ˈwɒtʃɪz/" }, { "word": "changes", "ipa": "/ˈtʃeɪndʒɪz/" }]
+  },
+  {
+    "id": "s-s", "title": "Đuôi -s đọc là /s/", "ipa": "/s/",
+    "pattern": "^.+(p|t|k|f|pe|te|ke|gh)s$", "exclude": ["its", "perhaps"],
+    "tip": "Sau âm vô thanh, đọc /s/ như tiếng rắn và kéo hơi nhẹ. Người Việt hay bỏ hẳn âm này nên người nghe tưởng là danh từ số ít.",
+    "examples": [{ "word": "books", "ipa": "/bʊks/" }, { "word": "makes", "ipa": "/meɪks/" }]
+  },
+  {
+    "id": "s-z", "title": "Đuôi -s đọc là /z/", "ipa": "/z/",
+    "pattern": "^.+([bdglmnrvwy]|[bdlmnrv]e|[aeiou][aeiou]|ie|o|oe)s$",
+    "exclude": ["yes", "various", "serious", "famous", "previous", "obvious", "delicious", "curious", "nervous", "anxious", "jealous", "dangerous", "enormous", "generous", "religious"],
+    "tip": "Sau nguyên âm hoặc phụ âm hữu thanh, đuôi là /z/: vẫn rung cổ họng như tiếng ong. Đừng đọc thành /s/ và đừng nuốt mất.",
+    "examples": [{ "word": "friends", "ipa": "/frendz/" }, { "word": "plays", "ipa": "/pleɪz/" }]
+  },
+  {
+    "id": "th-voiceless", "title": "Âm /θ/ (th vô thanh)", "ipa": "/θ/",
+    "pattern": "th", "ipaPattern": "θ",
+    "exclude": ["the", "this", "that", "these", "those", "they", "them", "their", "there", "then", "than", "though", "although", "with", "without", "within", "mother", "father", "brother", "other", "another", "together", "weather", "whether", "rather", "either", "neither", "clothes", "clothing", "breathe", "further", "smooth", "themselves", "therefore", "bother", "gather", "leather", "thus"],
+    "tip": "Đặt đầu lưỡi giữa hai hàm răng rồi thổi hơi, cổ họng không rung. Đừng đọc thành \"th\" tiếng Việt (/tʰ/) hoặc /t/.",
+    "examples": [{ "word": "think", "ipa": "/θɪŋk/" }, { "word": "health", "ipa": "/helθ/" }]
+  },
+  {
+    "id": "th-voiced", "title": "Âm /ð/ (th hữu thanh)", "ipa": "/ð/",
+    "pattern": "^(the|this|that|these|those|they|them|their|there|then|than|though|although|with|without|within|mother|father|brother|other|others|another|together|weather|whether|rather|either|neither|clothes|clothing|breathe|further|themselves|therefore|bother|gather|leather|thus)$",
+    "ipaPattern": "ð", "exclude": [],
+    "tip": "Vị trí lưỡi giống /θ/ nhưng rung cổ họng. Đừng thay bằng /d/ hoặc /z/ (they khác day).",
+    "examples": [{ "word": "they", "ipa": "/ðeɪ/" }, { "word": "weather", "ipa": "/ˈweðə/" }]
+  },
+  {
+    "id": "long-i", "title": "Âm dài /iː/ (khác với /ɪ/)", "ipa": "/iː/",
+    "pattern": "(ee|ea)[^r]",
+    "exclude": ["great", "break", "breakfast", "health", "healthy", "head", "bread", "dead", "death", "instead", "ready", "already", "weather", "leather", "heavy", "pleasant", "pleasure", "measure", "treasure", "really", "idea", "ideas", "area", "areas", "create", "created", "steak", "wealth", "meant", "threat", "breath", "spread", "sweat", "beautiful", "theater", "been"],
+    "tip": "Kéo dài âm và kéo khóe miệng sang hai bên như đang cười. Đọc ngắn quá, leave sẽ bị nghe thành live.",
+    "examples": [{ "word": "leave", "ipa": "/liːv/" }, { "word": "sheep", "ipa": "/ʃiːp/" }]
+  },
+  {
+    "id": "short-i", "title": "Âm ngắn /ɪ/ (khác với /iː/)", "ipa": "/ɪ/",
+    "pattern": "^[^aeiou]*i([^aeiourgw]{1,2}|ng|ck|tch)$",
+    "exclude": ["find", "kind", "mind", "child", "wild", "mild", "blind", "sign", "high", "climb", "behind", "ski"],
+    "tip": "Âm rất ngắn, miệng thả lỏng, nằm giữa \"i\" và \"ê\" tiếng Việt. Đừng đọc như \"i\" kéo dài.",
+    "examples": [{ "word": "ship", "ipa": "/ʃɪp/" }, { "word": "live", "ipa": "/lɪv/" }]
+  },
+  {
+    "id": "r-initial", "title": "Âm /r/ (khác với /l/ và /z/)", "ipa": "/r/",
+    "pattern": "^(r|[bcdfgkpt]r|str|spr|scr|thr|shr)", "exclude": [],
+    "tip": "Cong đầu lưỡi về sau, không chạm vòm miệng, môi hơi tròn. Trong cụm như pr-, tr-, str-, đừng bỏ mất /r/ hoặc chèn thêm \"ơ\".",
+    "examples": [{ "word": "right", "ipa": "/raɪt/" }, { "word": "problem", "ipa": "/ˈprɒbləm/" }]
+  },
+  {
+    "id": "l-final", "title": "Âm /l/ cuối từ (dark L)", "ipa": "/l/",
+    "pattern": "(l|le)$", "exclude": [],
+    "tip": "Đầu lưỡi phải chạm lợi trên và giữ lại. Đừng đọc thành /n/ hoặc /u/ (feel không phải \"phiu\").",
+    "examples": [{ "word": "feel", "ipa": "/fiːl/" }, { "word": "people", "ipa": "/ˈpiːpl/" }]
+  },
+  {
+    "id": "l-cluster", "title": "Âm /l/ trong cụm phụ âm đầu", "ipa": "/l/",
+    "pattern": "^(bl|cl|fl|gl|pl|sl|spl)", "exclude": [],
+    "tip": "Đọc liền hai phụ âm, không bỏ /l/ và không chèn nguyên âm vào giữa: play, không phải \"pơ-lây\" hay \"pay\".",
+    "examples": [{ "word": "play", "ipa": "/pleɪ/" }, { "word": "class", "ipa": "/klɑːs/" }]
+  },
+  {
+    "id": "sh", "title": "Âm /ʃ/ (khác với /s/)", "ipa": "/ʃ/",
+    "pattern": "(sh|tion|cial|tial|cious|ssion|cian)", "ipaPattern": "ʃ", "exclude": [],
+    "tip": "Chu tròn môi về trước và đẩy hơi như khi suỵt ai đó im lặng. Đừng để thành /s/ (she khác sea).",
+    "examples": [{ "word": "share", "ipa": "/ʃeə/" }, { "word": "station", "ipa": "/ˈsteɪʃn/" }]
+  },
+  {
+    "id": "zh", "title": "Âm /ʒ/", "ipa": "/ʒ/",
+    "pattern": "(sure|sual|sually|[aeiou]sion)$", "ipaPattern": "(^|[^d])ʒ", "exclude": ["sure", "pressure", "insure", "ensure"],
+    "tip": "Khẩu hình như /ʃ/ nhưng rung cổ họng. Người Việt hay đọc thành /z/ hoặc /r/.",
+    "examples": [{ "word": "usually", "ipa": "/ˈjuːʒuəli/" }, { "word": "decision", "ipa": "/dɪˈsɪʒn/" }]
+  },
+  {
+    "id": "j", "title": "Âm /dʒ/ (khác với /z/ và \"ch\")", "ipa": "/dʒ/",
+    "pattern": "(^j|dge|age$|^gen|ange$)", "ipaPattern": "d͡?ʒ", "exclude": [],
+    "tip": "Chặn hơi bằng đầu lưỡi như /d/ rồi bật ra /ʒ/, có rung cổ họng. Ở cuối từ vẫn phải bật rõ: age, change.",
+    "examples": [{ "word": "job", "ipa": "/dʒɒb/" }, { "word": "language", "ipa": "/ˈlæŋɡwɪdʒ/" }]
+  },
+  {
+    "id": "ch-final", "title": "Âm /tʃ/ cuối từ", "ipa": "/tʃ/",
+    "pattern": "(tch|ch)$", "exclude": ["stomach", "tech"],
+    "tip": "Bật hơi rõ ở cuối từ, môi chu ra. Bỏ âm này thì much, watch, teach đều rất khó nghe ra.",
+    "examples": [{ "word": "much", "ipa": "/mʌtʃ/" }, { "word": "teach", "ipa": "/tiːtʃ/" }]
+  },
+  {
+    "id": "stop-final", "title": "Phụ âm bật cuối /p, t, k, b, d, g/", "ipa": "/p t k b d g/",
+    "pattern": "^(?!.*[^e]ed$).*[aeiou][aeiou]?(p|t|k|b|d|g|te|ke|de|pe|be|ck|ght)$", "exclude": ["the"],
+    "tip": "Tiếng Việt khép âm cuối lại, còn tiếng Anh cần nhả nhẹ. Trước /b, d, g/ kéo nguyên âm dài hơn: bad dài hơn bat.",
+    "examples": [{ "word": "like", "ipa": "/laɪk/" }, { "word": "good", "ipa": "/ɡʊd/" }]
+  },
+  {
+    "id": "cluster-final", "title": "Cụm phụ âm cuối", "ipa": "/-st -nd -nt -ld -kt .../",
+    "pattern": "(st|nd|nt|ld|lt|ct|sk|sp|ft|pt|mp|nk|lp|lf|xt|sts|nds|nts|cts|sks|lds)$", "exclude": [],
+    "tip": "Đọc đủ từng phụ âm, không dừng ở phụ âm đầu. Tập chậm: wor-l-d, a-s-k, rồi nối dần.",
+    "examples": [{ "word": "world", "ipa": "/wɜːld/" }, { "word": "asked", "ipa": "/ɑːskt/" }]
+  },
+  {
+    "id": "s-cluster", "title": "Cụm s- đầu từ", "ipa": "/st- sp- sk-/",
+    "pattern": "^(st|sp|sk|sc|sm|sn|sw|squ)", "exclude": ["science", "scientist", "scientific", "scene", "scenery", "scent"],
+    "tip": "Đẩy hơi /s/ trước rồi vào phụ âm sau, không chèn \"ơ\" (study, không phải \"sờ-ta-đi\").",
+    "examples": [{ "word": "study", "ipa": "/ˈstʌdi/" }, { "word": "speak", "ipa": "/spiːk/" }]
+  },
+  {
+    "id": "v-final", "title": "Âm /v/ cuối từ", "ipa": "/v/",
+    "pattern": "ve$", "exclude": [],
+    "tip": "Răng trên chạm môi dưới và rung cổ họng đến hết từ. Đừng đọc thành /p/ hoặc /u/ (have, live, love).",
+    "examples": [{ "word": "have", "ipa": "/hæv/" }, { "word": "love", "ipa": "/lʌv/" }]
+  },
+  {
+    "id": "ae", "title": "Âm /æ/ (khác với /e/)", "ipa": "/æ/",
+    "pattern": "^[^aeiou]*a[^aeiourwyl]{1,2}$", "ipaPattern": "æ", "exclude": ["was", "what", "watch", "want", "wash", "past", "last", "fast"],
+    "tip": "Mở miệng rộng hơn âm \"e\", hạ hàm xuống, như giữa \"a\" và \"e\". bad khác bed.",
+    "examples": [{ "word": "bad", "ipa": "/bæd/" }, { "word": "family", "ipa": "/ˈfæməli/" }]
+  },
+  {
+    "id": "stress-tion", "title": "Trọng âm với đuôi -tion/-sion/-ic/-ity", "ipa": "ˈ",
+    "pattern": "^.{3,}(tion|sion|ic|ical|ity|ian|tions|ities)$", "exclude": ["music", "public", "topic", "station", "nation", "basic", "traffic", "city", "clinic", "arabic", "politic"],
+    "tip": "Trọng âm thường rơi ngay trước đuôi: eduCAtion, ecoNOmic, uniVERsity. Đọc âm tiết đó dài, to và cao hơn.",
+    "examples": [{ "word": "education", "ipa": "/ˌedʒuˈkeɪʃn/" }, { "word": "university", "ipa": "/ˌjuːnɪˈvɜːsəti/" }]
+  },
+  {
+    "id": "silent", "title": "Từ có âm câm hoặc âm lược", "ipa": "",
+    "pattern": "^(comfortable|vegetable|vegetables|chocolate|interesting|wednesday|island|castle|listen|muscle|receipt|debt|doubt|climb|knife|know|knowledge|write|wrong|answer|often|half|walk|talk|should|would|could|hour|honest|foreign|design|sign|business|different|favourite|favorite|temperature|restaurant)$", "exclude": [],
+    "tip": "Có chữ cái viết ra nhưng không đọc, hoặc cả âm tiết bị lược. Nghe mẫu rồi đếm số âm tiết: comfortable chỉ có 3.",
+    "examples": [{ "word": "comfortable", "ipa": "/ˈkʌmftəbl/" }, { "word": "island", "ipa": "/ˈaɪlənd/" }]
+  }
+]

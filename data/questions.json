@@ -1,0 +1,183 @@
+{
+  "part1": [
+    { "topic": "Work", "questions": [
+      "What do you do for a living?",
+      "Why did you choose that kind of work?",
+      "What do you like most about your job?",
+      "Do you prefer working alone or with other people?",
+      "Would you like to change your job in the future?"
+    ] },
+    { "topic": "Study", "questions": [
+      "What are you studying at the moment?",
+      "Why did you choose that subject?",
+      "What is the most difficult part of your studies?",
+      "Do you prefer studying in the morning or in the evening?",
+      "What would you like to do after you finish your studies?"
+    ] },
+    { "topic": "Hometown", "questions": [
+      "Where is your hometown?",
+      "What do you like most about your hometown?",
+      "Has your hometown changed much since you were a child?",
+      "Is your hometown a good place for young people to live?",
+      "What would you show a visitor in your hometown?"
+    ] },
+    { "topic": "Home & Accommodation", "questions": [
+      "Do you live in a house or an apartment?",
+      "Which room in your home do you like the most?",
+      "How long have you lived there?",
+      "What would you change about your home if you could?"
+    ] },
+    { "topic": "Technology", "questions": [
+      "How often do you use your phone each day?",
+      "What kinds of apps do you find most useful?",
+      "Do you think you spend too much time online?",
+      "Is there a piece of technology you could not live without?",
+      "Did you use computers when you were at primary school?"
+    ] },
+    { "topic": "Travel", "questions": [
+      "Do you enjoy travelling?",
+      "What was the last place you visited?",
+      "Do you prefer travelling alone or with friends?",
+      "How do you usually prepare for a trip?",
+      "Which country would you most like to visit?"
+    ] },
+    { "topic": "Health & Exercise", "questions": [
+      "What do you do to stay healthy?",
+      "How often do you exercise?",
+      "Do you usually get enough sleep?",
+      "Did you play any sports when you were younger?",
+      "What healthy habit would you like to start?"
+    ] },
+    { "topic": "Food & Cooking", "questions": [
+      "What is your favourite dish?",
+      "Can you cook?",
+      "Do you prefer eating at home or eating out?",
+      "Is there any food that you really dislike?",
+      "Have your eating habits changed in recent years?"
+    ] },
+    { "topic": "Music", "questions": [
+      "What kind of music do you listen to?",
+      "When do you usually listen to music?",
+      "Have you ever learned to play an instrument?",
+      "Do you like going to live concerts?"
+    ] },
+    { "topic": "Reading", "questions": [
+      "Do you like reading?",
+      "What kinds of books did you read as a child?",
+      "Do you prefer printed books or e-books?",
+      "When was the last time you finished a book?"
+    ] },
+    { "topic": "Weather", "questions": [
+      "What is the weather like where you live?",
+      "What is your favourite season?",
+      "Does the weather ever affect your mood?",
+      "Would you prefer to live in a hot place or a cold place?"
+    ] },
+    { "topic": "Friends", "questions": [
+      "Do you have a lot of close friends?",
+      "How often do you meet your friends?",
+      "What do you usually do together?",
+      "Do you think it is easy to make new friends as an adult?"
+    ] },
+    { "topic": "Daily Routine", "questions": [
+      "What does a typical day look like for you?",
+      "Which part of the day do you enjoy the most?",
+      "Do you usually plan your day in advance?",
+      "What do you do to relax in the evening?"
+    ] },
+    { "topic": "Shopping", "questions": [
+      "Do you enjoy shopping?",
+      "Do you prefer shopping online or in stores?",
+      "What was the last thing you bought for yourself?",
+      "Do you usually compare prices before you buy something?"
+    ] }
+  ],
+  "part2": [
+    { "topic": "People", "title": "Describe a person who has had a positive influence on you.", "points": ["who this person is", "how you know them", "what they are like"], "explain": "and explain how they have influenced you." },
+    { "topic": "People", "title": "Describe a friend you enjoy spending time with.", "points": ["how you met this friend", "how often you see each other", "what you do together"], "explain": "and explain why you enjoy spending time with them." },
+    { "topic": "Hometown", "title": "Describe a place in your town or city that you often go to.", "points": ["where it is", "what it looks like", "how often you go there"], "explain": "and explain why you like going there." },
+    { "topic": "Travel", "title": "Describe a memorable trip you have taken.", "points": ["where you went", "who you went with", "what you did there"], "explain": "and explain why the trip was memorable." },
+    { "topic": "Travel", "title": "Describe a foreign country you would like to visit.", "points": ["which country it is", "what you know about it", "what you would do there"], "explain": "and explain why you would like to go there." },
+    { "topic": "Technology", "title": "Describe a piece of technology that you find useful.", "points": ["what it is", "when you got it", "how you use it"], "explain": "and explain why it is useful to you." },
+    { "topic": "Technology", "title": "Describe a time when you had a problem with a computer or phone.", "points": ["what the problem was", "when it happened", "how you tried to solve it"], "explain": "and explain how you felt about it." },
+    { "topic": "Education", "title": "Describe a skill you would like to learn.", "points": ["what the skill is", "how you would learn it", "how long it might take"], "explain": "and explain why you want to learn it." },
+    { "topic": "Education", "title": "Describe a teacher you remember well.", "points": ["what subject they taught", "when they taught you", "what their lessons were like"], "explain": "and explain why you still remember them." },
+    { "topic": "Health", "title": "Describe something you do to stay healthy.", "points": ["what it is", "how often you do it", "when you started doing it"], "explain": "and explain how it helps you stay healthy." },
+    { "topic": "Work", "title": "Describe a job you would like to have in the future.", "points": ["what the job is", "what skills it requires", "how you could get this job"], "explain": "and explain why you would like to do it." },
+    { "topic": "Experiences", "title": "Describe a time when you helped someone.", "points": ["who you helped", "what the situation was", "how you helped them"], "explain": "and explain how you felt afterwards." },
+    { "topic": "Experiences", "title": "Describe a goal you achieved that you are proud of.", "points": ["what the goal was", "how long it took", "what difficulties you faced"], "explain": "and explain why you are proud of it." },
+    { "topic": "Media", "title": "Describe a film or TV series you enjoyed.", "points": ["what it was about", "when you watched it", "who you watched it with"], "explain": "and explain why you enjoyed it." },
+    { "topic": "Environment", "title": "Describe something you do to help protect the environment.", "points": ["what you do", "how often you do it", "how you learned about it"], "explain": "and explain why you think it is important." },
+    { "topic": "Objects", "title": "Describe a gift you received that was special to you.", "points": ["what it was", "who gave it to you", "when you received it"], "explain": "and explain why it was special." }
+  ],
+  "part3": [
+    { "topic": "People & Influence", "questions": [
+      "What kinds of people do young people in your country look up to?",
+      "Do you think celebrities have a responsibility to set a good example?",
+      "Are parents or friends a stronger influence on teenagers?",
+      "How has social media changed the way people become influential?"
+    ] },
+    { "topic": "Cities & Hometown", "questions": [
+      "Why do many people move from the countryside to big cities?",
+      "What problems can rapid urban growth cause?",
+      "How can cities be made more pleasant to live in?",
+      "Do you think people feel less connected to their hometown than in the past?"
+    ] },
+    { "topic": "Travel & Tourism", "questions": [
+      "How does tourism affect local communities?",
+      "Why do some people prefer to travel within their own country?",
+      "Do you think travel makes people more open-minded?",
+      "How might the way people travel change in the future?"
+    ] },
+    { "topic": "Technology & Society", "questions": [
+      "In what ways has technology changed the way people communicate?",
+      "Do you think people rely too much on technology nowadays?",
+      "What are the advantages and disadvantages of children using digital devices?",
+      "Should governments do more to control the use of artificial intelligence?",
+      "How can older people be helped to use new technology?"
+    ] },
+    { "topic": "Education", "questions": [
+      "What makes someone a good teacher?",
+      "Is it better for students to learn practical skills or academic subjects?",
+      "Could online learning ever replace traditional classrooms?",
+      "Should university education be free for everyone?",
+      "How important are exams in measuring a student's ability?"
+    ] },
+    { "topic": "Health", "questions": [
+      "Why do some people find it hard to live a healthy lifestyle?",
+      "Whose responsibility is public health, the individual's or the government's?",
+      "Should unhealthy food be taxed more heavily?",
+      "How does modern work affect people's mental health?"
+    ] },
+    { "topic": "Work", "questions": [
+      "What do people consider when choosing a career?",
+      "Is a high salary more important than job satisfaction?",
+      "How will automation change the job market?",
+      "What are the benefits and drawbacks of working from home?"
+    ] },
+    { "topic": "Success & Goals", "questions": [
+      "How do people in your country define success?",
+      "Is failure a necessary part of success?",
+      "Should children be encouraged to set goals from an early age?",
+      "Do you think competition is good for people?"
+    ] },
+    { "topic": "Media & Entertainment", "questions": [
+      "Why do people enjoy watching films about real events?",
+      "Do you think streaming services will replace cinemas?",
+      "How can films influence the way people think?",
+      "Should there be limits on what is shown on television?"
+    ] },
+    { "topic": "Environment", "questions": [
+      "What are the most serious environmental problems in your country?",
+      "Can individuals really make a difference to the environment?",
+      "Should companies be punished for causing pollution?",
+      "How can schools teach children to care about nature?"
+    ] },
+    { "topic": "Consumerism", "questions": [
+      "Why do people often buy things they do not need?",
+      "How does advertising influence what people buy?",
+      "Is it a problem that so many products are thrown away quickly?",
+      "Do you think gifts have become too commercial?"
+    ] }
+  ]
+}
