@@ -8,7 +8,7 @@
 const FIREBASE_URL = 'https://www.gstatic.com/firebasejs/13.5.1/firebase-';
 const SYNC_KEY = 'ielts.sync'; // { uid, on, since, base: { mã: dấu vân tay lần đồng bộ trước }, gone: [mã đã xóa] }
 const MAX_ITEM = 90000; // ký tự; nhỏ hơn hẳn giới hạn trong firestore.rules để không lượt ghi nào bị từ chối
-const cloud = { api: null, loading: null, user: null, busy: false, applying: false, timer: 0, status: '', bad: false };
+const cloud = { api: null, loading: null, user: null, pending: null, busy: false, applying: false, timer: 0, status: '', bad: false };
 
 const accountReady = () => typeof firebaseConfig === 'object' && Boolean(firebaseConfig && firebaseConfig.apiKey);
 
@@ -340,7 +340,11 @@ function syncError(err) {
 function authError(err) {
   const code = String((err && err.code) || '');
   console.warn('Đăng nhập:', err);
-  if (/popup-closed-by-user|cancelled-popup-request|user-cancelled/.test(code)) return '';
+  if (code.includes('cancelled-popup-request')) return ''; // vừa bấm lại nút, lượt mới đang chạy
+  return `${authMessage(code)}${code ? ` (mã lỗi: ${code})` : ''}`;
+}
+function authMessage(code) {
+  if (/popup-closed-by-user|user-cancelled/.test(code)) return 'Cửa sổ Google đã đóng trước khi đăng nhập xong. Hãy thử lại. Nếu vẫn vậy, hãy tắt tiện ích chặn quảng cáo hoặc thử trình duyệt khác.';
   if (code.includes('popup-blocked')) return 'Trình duyệt đã chặn cửa sổ đăng nhập. Hãy cho phép cửa sổ bật lên rồi thử lại.';
   if (code.includes('unauthorized-domain')) return 'Tên miền này chưa được thêm vào Authorized domains trong Firebase.';
   if (/operation-not-allowed|configuration-not-found/.test(code)) return 'Chưa bật đăng nhập bằng Google trong Firebase.';
@@ -349,21 +353,28 @@ function authError(err) {
   return 'Không đăng nhập được. Nếu đang mở trong Zalo hoặc Facebook, hãy mở trang bằng Chrome hoặc Safari.';
 }
 
-async function onUser(user) {
+function onUser(user) {
   if (!user) {
     cloud.user = null;
+    cloud.pending = null;
     clearTimeout(cloud.timer);
     renderAccount();
     return;
   }
-  let state = loadSync();
-  if (!state || state.uid !== user.uid) {
-    const who = user.email || user.displayName || 'này';
-    const ask = state ? `Dữ liệu trên máy này đã đồng bộ với một tài khoản khác. Gộp vào tài khoản ${who}?` : `Đưa lịch sử, sổ từ và câu hỏi trên máy này vào tài khoản ${who}?`;
-    if (hasLocalData() && !confirm(`${ask} Bấm Hủy để không đăng nhập.`)) { await cloud.api.signOut(); return; }
-    state = { uid: user.uid, since: null, base: {}, gone: [] };
+  const state = loadSync();
+  if ((!state || state.uid !== user.uid) && hasLocalData()) {
+    // Hỏi ngay trong hộp Tài khoản. Không dùng confirm(): trình duyệt có thể chặn nó khi cửa sổ Google còn ở phía trước.
+    cloud.pending = user;
+    renderAccount();
+    if (!isBusy() && !mock.active) openDialog($('accountDialog'));
+    return;
   }
-  store(SYNC_KEY, { ...state, on: true });
+  startAccount(user);
+}
+function startAccount(user) {
+  const state = loadSync();
+  cloud.pending = null;
+  store(SYNC_KEY, { ...(state && state.uid === user.uid ? state : { uid: user.uid, since: null, base: {}, gone: [] }), on: true });
   cloud.user = user;
   renderAccount();
   runSync();
@@ -372,7 +383,9 @@ async function onUser(user) {
 async function signInNow() {
   $('accountError').textContent = '';
   $('signInBtn').disabled = true;
+  $('signInBtn').textContent = 'Đang chờ cửa sổ Google…';
   try { await cloud.api.signIn(); } catch (err) { $('accountError').textContent = authError(err); }
+  $('signInBtn').textContent = 'Đăng nhập bằng Google';
   $('signInBtn').disabled = false;
 }
 
@@ -430,10 +443,17 @@ async function deleteAccountNow() {
 }
 
 function renderAccount() {
-  const { user } = cloud;
+  const { user, pending } = cloud;
   $('accountBtn').textContent = user ? 'Tài khoản' : 'Đăng nhập';
   $('accountBtn').classList.toggle('bad', Boolean(user && cloud.bad));
-  $('accountOut').hidden = Boolean(user);
+  $('accountOut').hidden = Boolean(user || pending);
+  $('accountMerge').hidden = !pending;
+  if (pending) {
+    $('mergeWho').textContent = pending.email || pending.displayName || '';
+    $('mergeText').textContent = loadSync()
+      ? 'Dữ liệu trên máy này đã đồng bộ với một tài khoản khác. Bạn có muốn gộp vào tài khoản này không?'
+      : `Máy này đang có ${loadList(KEYS.history).length} bài luyện và ${loadList(KEYS.words).length} từ trong sổ. Bạn có muốn đưa vào tài khoản này không?`;
+  }
   $('accountIn').hidden = !user;
   if (!user) return;
   $('accountName').textContent = user.displayName || 'Đã đăng nhập';
@@ -458,6 +478,8 @@ function bindSync() {
   $('privacyAccount').hidden = false;
   $('accountBtn').addEventListener('click', openAccount);
   $('signInBtn').addEventListener('click', signInNow);
+  $('mergeYes').addEventListener('click', () => { if (cloud.pending) startAccount(cloud.pending); });
+  $('mergeNo').addEventListener('click', () => cloud.api.signOut());
   $('syncBtn').addEventListener('click', runSync);
   $('signOutBtn').addEventListener('click', signOutNow);
   $('deleteAccountBtn').addEventListener('click', deleteAccountNow);
