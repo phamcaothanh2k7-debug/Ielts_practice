@@ -60,7 +60,7 @@
   },
   {
     "id": "short-i", "title": "Âm ngắn /ɪ/ (khác với /iː/)", "ipa": "/ɪ/",
-    "pattern": "^[^aeiou]*i([^aeiourgw]{1,2}|ng|ck|tch)$",
+    "pattern": "^[^aeiou]*i([^aeiourgw]{1,2}|ng|ck|tch)$|^(live|lives|lived|living|give|gives|given|giving|city|busy|women|pretty|minute|since)$",
     "exclude": ["find", "kind", "mind", "child", "wild", "mild", "blind", "sign", "high", "climb", "behind", "ski"],
     "tip": "Âm rất ngắn, miệng thả lỏng, nằm giữa \"i\" và \"ê\" tiếng Việt. Đừng đọc như \"i\" kéo dài.",
     "examples": [{ "word": "ship", "ipa": "/ʃɪp/" }, { "word": "live", "ipa": "/lɪv/" }]
@@ -146,6 +146,28 @@
   {
     "id": "silent", "title": "Từ có âm câm hoặc âm lược", "ipa": "",
     "pattern": "^(comfortable|vegetable|vegetables|chocolate|interesting|wednesday|island|castle|listen|muscle|receipt|debt|doubt|climb|knife|know|knowledge|write|wrong|answer|often|half|walk|talk|should|would|could|hour|honest|foreign|design|sign|business|different|favourite|favorite|temperature|restaurant)$", "exclude": [],
+    "words": {
+      "comfortable": {"us": "/ˈkʌmftərbəl/", "uk": "/ˈkʌmftəbəl/"},
+      "vegetable": {"us": "/ˈvedʒtəbəl/", "uk": "/ˈvedʒtəbəl/"},
+      "vegetables": {"us": "/ˈvedʒtəbəlz/", "uk": "/ˈvedʒtəbəlz/"},
+      "chocolate": {"us": "/ˈtʃɑːklət/", "uk": "/ˈtʃɒklət/"},
+      "interesting": {"us": "/ˈɪntrəstɪŋ/", "uk": "/ˈɪntrəstɪŋ/"},
+      "wednesday": {"us": "/ˈwenzdeɪ/", "uk": "/ˈwenzdeɪ/"},
+      "island": {"us": "/ˈaɪlənd/", "uk": "/ˈaɪlənd/"},
+      "castle": {"us": "/ˈkæsəl/", "uk": "/ˈkɑːsəl/"},
+      "listen": {"us": "/ˈlɪsən/", "uk": "/ˈlɪsən/"},
+      "muscle": {"us": "/ˈmʌsəl/", "uk": "/ˈmʌsəl/"},
+      "receipt": {"us": "/rɪˈsiːt/", "uk": "/rɪˈsiːt/"},
+      "debt": {"us": "/det/", "uk": "/det/"},
+      "doubt": {"us": "/daʊt/", "uk": "/daʊt/"},
+      "climb": {"us": "/klaɪm/", "uk": "/klaɪm/"},
+      "business": {"us": "/ˈbɪznəs/", "uk": "/ˈbɪznəs/"},
+      "different": {"us": "/ˈdɪfrənt/", "uk": "/ˈdɪfrənt/"},
+      "favorite": {"us": "/ˈfeɪvrət/", "uk": "/ˈfeɪvrət/"},
+      "favourite": {"us": "/ˈfeɪvrət/", "uk": "/ˈfeɪvrət/"},
+      "temperature": {"us": "/ˈtemprətʃər/", "uk": "/ˈtemprətʃə/"},
+      "restaurant": {"us": "/ˈrestrɑːnt/", "uk": "/ˈrestrɒnt/"}
+    },
     "tip": "Có chữ cái viết ra nhưng không đọc, hoặc cả âm tiết bị lược. Nghe mẫu rồi đếm số âm tiết: comfortable chỉ có 3.",
     "examples": [{ "word": "comfortable", "ipa": "/ˈkʌmftəbl/" }, { "word": "island", "ipa": "/ˈaɪlənd/" }]
   }
